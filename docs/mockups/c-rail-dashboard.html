@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C · Rail · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c-rail.css">
+<script src="shared/mockup.js"></script>
+</head>
+<body>
+<div class="app with-side">
+  <aside class="rail" id="sidebar" data-active="dashboard"></aside>
+
+  <main class="main">
+    <div class="head">
+      <div><p class="crumb" style="font:italic 400 17px 'Instrument Serif',serif">Wednesday, 25 November</p><h1>Dashboard</h1></div>
+      <div class="seg"><span class="on">6 months</span><span>This month</span></div>
+    </div>
+
+    <section class="panel strip" id="strip"></section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Open pipeline</h2><span class="muted">Value and expected revenue at each stage, USD</span></div>
+      <div class="track" id="track"></div>
+    </section>
+
+    <section class="grid g-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Revenue won</h2><span class="legend"><i class="sq" style="background:var(--green)"></i>USD per month</span></div>
+        <div id="bars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Deals won and lost</h2>
+          <span class="legend"><i style="background:var(--green)"></i>Won<i style="background:var(--raspberry)"></i>Lost</span></div>
+        <div id="lines"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Sales funnel</h2><span class="muted">Value reaching each stage in USD, deals from the last 6 months</span></div>
+      <div class="fcols" id="fcols"></div>
+      <div class="fnames" id="fnames"></div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <div>
+      <h2>Follow-ups <span class="badge red">3 overdue</span></h2>
+      <div id="follow" style="margin-top:6px"></div>
+    </div>
+    <div>
+      <h2>Recent activity <a class="link" href="#" style="font-size:12.5px">See all</a></h2>
+      <div id="feed" style="margin-top:6px"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+renderSidebar();
+const k = KPIS;
+document.getElementById("strip").innerHTML = [
+  ["Open pipeline", short(k.openValue), "USD", `${k.openCount} open deals`, C.cerulean],
+  ["Expected revenue", short(k.expected), "USD", "Value × probability", C.green],
+  ["Won this month", short(k.wonThisMonth), "USD", `<span class="neg">−22%</span> vs October`, C.green],
+  ["Deals won", k.dealsWonThisMonth, "this month", "Same as October", C.marigold],
+  ["Win rate", k.winRate + "%", "", `${k.won6} won · ${k.lost6} lost, 6 months`, C.coral],
+].map(([l, v, u, s, c]) => `<div><p class="lab"><i style="background:${c}"></i>${l}</p><p class="num">${v}<small>${u}</small></p><p class="sub">${s}</p></div>`).join("");
+
+document.getElementById("track").innerHTML = STAGES.slice(0, 5).map((s) => {
+  const ds = dealsIn(s.key), v = sum(ds, (d) => d.value);
+  const sub = s.key === "won" ? "Last 6 months" : `${short(sum(ds, expected))} expected`;
+  return `<div class="chev" style="background:${s.color};color:${s.ink}"><p class="n">${s.name} · ${ds.length}</p><b>${short(v)}</b><span>${sub}</span></div>`;
+}).join("");
+
+(function () {
+  const host = document.getElementById("bars"); host.innerHTML = "";
+  const w = 520, h = 210, pad = { l: 46, r: 8, t: 18, b: 28 }, max = 100000, s = svg(w, h);
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b, y = (v) => pad.t + ih - (ih * v) / max;
+  [0, 25000, 50000, 75000, 100000].forEach((v) => {
+    s.appendChild(el("line", { x1: pad.l, x2: w - pad.r, y1: y(v), y2: y(v), stroke: "#E6ECEE" }));
+    s.appendChild(el("text", { x: pad.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: C.midnight, opacity: .6, "font-family": "JetBrains Mono" }, short(v)));
+  });
+  const gw = iw / 6;
+  REVENUE_WON.forEach((v, i) => {
+    const cx = pad.l + gw * i + gw / 2, bw = 36, last = i === 5;
+    s.appendChild(el("rect", { x: cx - bw / 2, y: y(v), width: bw, height: pad.t + ih - y(v), rx: 7, fill: C.green, opacity: last ? 1 : .55 }));
+    s.appendChild(el("text", { x: cx, y: y(v) - 6, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: C.midnight, "font-family": "JetBrains Mono" }, short(v)));
+    s.appendChild(el("text", { x: cx, y: h - 6, "text-anchor": "middle", "font-size": 12, fill: C.midnight, opacity: .7, "font-family": "Instrument Sans" }, MONTHS[i]));
+  });
+  host.appendChild(s);
+})();
+
+// Two lines on one chart: deals won and lost per month.
+(function () {
+  const host = document.getElementById("lines");
+  lineChart(host, { values: DEALS_WON, labels: MONTHS, w: 520, h: 210, color: C.green, area: false, ticks: 3, tickFmt: (v) => Math.round(v), dotLast: false, smooth: false });
+  const s = host.querySelector("svg");
+  const pad = { l: 44, r: 12, t: 14, b: 28 }, iw = 520 - pad.l - pad.r, ih = 210 - pad.t - pad.b;
+  const max = niceMax(Math.max(...DEALS_WON) * 1.1);
+  const pts = DEALS_LOST.map((v, i) => [pad.l + (iw * i) / 5, pad.t + ih - (ih * v) / max]);
+  s.appendChild(el("path", { d: "M" + pts.map((p) => p.join(",")).join(" L"), fill: "none", stroke: C.raspberry, "stroke-width": 3, "stroke-dasharray": "6 5", "stroke-linecap": "round" }));
+  pts.forEach(([x, y]) => s.appendChild(el("circle", { cx: x, cy: y, r: 3.5, fill: "#fff", stroke: C.raspberry, "stroke-width": 2.5 })));
+})();
+
+const top0 = FUNNEL[0].value;
+document.getElementById("fcols").innerHTML = FUNNEL.map((f) => {
+  const s = stage(f.stage);
+  return `<div class="fcol"><span class="v">${short(f.value)}</span><span class="c">${f.count} deals</span>
+    <div class="bar" style="height:${(f.value / top0) * 160}px;background:${s.color}"></div></div>`;
+}).join("");
+document.getElementById("fnames").innerHTML = FUNNEL.map((f, i) => `<span>${stage(f.stage).name}<small>${i ? Math.round((f.value / FUNNEL[i - 1].value) * 100) + "% carried on" : "Every deal starts here"}</small></span>`).join("");
+
+document.getElementById("follow").innerHTML = FOLLOWUPS.map((f) => `
+  <div class="fu ${f.overdue ? "over" : ""}"><span class="box"></span>
+  <div><p>${f.text}</p><p class="meta">${f.who}</p><span class="when">${f.due} · ${f.days}</span></div></div>`).join("");
+
+document.getElementById("feed").innerHTML = ACTIVITY.slice(0, 6).map((a) => `
+  <div class="act"><span class="ic ic-${a.kind}">${icon(a.kind, 14)}</span>
+  <div><p>${a.text}</p><p class="meta">${a.on ? `<a class="link" href="#">${a.on}</a>` : '<span class="unlinked">No longer linked</span>'} · ${a.when}</p></div></div>`).join("");
+</script>
+</body>
+</html>

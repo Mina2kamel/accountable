@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup D · Final direction · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="d-final.css">
+<script src="shared/mockup.js"></script>
+<script src="shared/funnel.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in" id="sidebar" data-active="dashboard"></div></header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <p class="greet">Wednesday, 25 November</p>
+      <p class="sub">3 follow-ups are overdue and 3 deals are past their close date.</p>
+    </div>
+    <div class="hero-figs" id="figs"></div>
+  </div>
+</section>
+
+<main class="main">
+  <section class="grid g-8-4">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Revenue won</h2><p class="muted">USD per month, last 6 months</p></div>
+      </div>
+      <div id="line"></div>
+      <div class="month-strip" id="strip"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Follow-ups</h2><span class="muted">3 overdue · 3 upcoming</span></div>
+      <div class="fu-list" id="follow"></div>
+    </div>
+  </section>
+
+  <section class="grid" style="grid-template-columns:1.3fr 1fr 1fr">
+    <div class="panel">
+      <div class="panel-head"><h2>Sales funnel</h2><span class="muted">USD · deals from the last 6 months</span></div>
+      <div id="funnel"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Won and lost</h2>
+        <span class="legend"><i style="background:var(--green)"></i>Won<i style="background:var(--raspberry)"></i>Lost</span></div>
+      <div id="bars"></div>
+      <div id="winrate" style="display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Recent activity</h2><a class="link" href="#">See all</a></div>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+renderSidebar();
+const k = KPIS;
+document.getElementById("figs").innerHTML = [
+  ["Open pipeline", short(k.openValue), "", `${k.openCount} open deals`],
+  ["Expected revenue", short(k.expected), "green", "Value × probability"],
+  ["Won this month", short(k.wonThisMonth), "", `1 deal · ${short(k.wonLastMonth)} USD in Oct`],
+].map(([l, v, c, n]) => `<div><p class="lab">${l}</p><p class="num ${c}">${v}<small>USD</small></p><p class="note">${n}</p></div>`).join("");
+
+lineChart(document.getElementById("line"), { values: REVENUE_WON, labels: MONTHS, w: 820, h: 335, color: C.green });
+document.getElementById("strip").innerHTML = MONTHS.map((m, i) => `<div><b>${short(REVENUE_WON[i])}</b><span>${DEALS_WON[i]} won · ${m}</span></div>`).join("");
+
+document.getElementById("follow").innerHTML = FOLLOWUPS.map((f) => {
+  const [d, mo] = f.due.split(" ");
+  return `<div class="fu ${f.overdue ? "over" : ""}"><div class="cal"><b>${d}</b><span>${mo}</span></div>
+    <div><p>${f.text}</p><p class="meta">${f.who}${f.overdue ? ` · <span class="over-t">${f.days}</span>` : ` · ${f.days}`}</p></div><span class="box"></span></div>`;
+}).join("");
+
+drawFunnel(document.getElementById("funnel"));
+
+barChart(document.getElementById("bars"), { series: [{ values: DEALS_WON, color: C.green }, { values: DEALS_LOST, color: C.raspberry }], labels: MONTHS, w: 340, h: 190 });
+const wr = document.getElementById("winrate");
+ring(wr, k.winRate, { size: 54, stroke: 7 });
+wr.insertAdjacentHTML("beforeend", `<div><p style="font-weight:600">Win rate</p><p class="muted">${k.won6} won, ${k.lost6} lost in 6 months</p></div>`);
+
+const pipColor = { note: C.marigold, call: C.green, email: C.cerulean, stage: C.midnight };
+document.getElementById("feed").innerHTML = ACTIVITY.slice(0, 7).map((a) => `
+  <li><span class="pip" style="background:${pipColor[a.kind]}"></span>
+  <div><p>${a.text}</p><p class="meta">${a.on ? `<a class="link" href="#">${a.on}</a>` : '<span class="unlinked">No longer linked</span>'} · ${a.when}</p></div></li>`).join("");
+</script>
+</body>
+</html>

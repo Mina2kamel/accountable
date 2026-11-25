@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Classic · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a-classic.css">
+<script src="shared/mockup.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" data-active="dashboard"></aside>
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <p class="serif">Wednesday, 25 November</p>
+        <h1>Dashboard</h1>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost" id="b1"></button>
+        <button class="btn primary" id="b2"></button>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid g-7-5">
+      <div class="panel">
+        <div class="panel-head"><h2>Revenue won</h2><span class="muted">Last 6 months · USD</span></div>
+        <div id="line"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Deals won and lost</h2>
+          <span class="legend"><i style="background:var(--green)"></i>Won <i style="background:var(--raspberry)"></i>Lost</span></div>
+        <div id="bars"></div>
+      </div>
+    </section>
+
+    <section class="grid g-7-5">
+      <div class="panel">
+        <div class="panel-head"><h2>Sales funnel</h2><span class="muted">Value reaching each stage · deals from the last 6 months</span></div>
+        <div id="funnel" class="funnel"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Open pipeline by stage</h2><span class="muted">9 open deals</span></div>
+        <div id="stack"></div>
+      </div>
+    </section>
+
+    <section class="grid g-6-6">
+      <div class="panel">
+        <div class="panel-head"><h2>Recent activity</h2><a class="link" href="#">View deals</a></div>
+        <ul class="feed" id="feed"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Follow-ups</h2><span class="muted">6 open</span></div>
+        <div id="follow"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+document.getElementById("b1").innerHTML = icon("note", 16) + "Log activity";
+document.getElementById("b2").innerHTML = icon("plus", 16) + "New deal";
+renderSidebar();
+
+const k = KPIS;
+const tiles = [
+  { label: "Open pipeline", value: short(k.openValue), unit: "USD", sub: `${k.openCount} open deals` },
+  { label: "Expected revenue", value: short(k.expected), unit: "USD", sub: "Value × probability of close" },
+  { label: "Revenue won this month", value: short(k.wonThisMonth), unit: "USD", sub: `<span class="down">▼ 22%</span> vs ${short(k.wonLastMonth)} USD in Oct` },
+  { label: "Deals won this month", value: k.dealsWonThisMonth, unit: "", sub: "Same as October" },
+  { label: "Win rate", value: k.winRate + "%", unit: "", sub: `${k.won6} won, ${k.lost6} lost in 6 months`, ring: true },
+];
+document.getElementById("kpis").innerHTML = tiles.map((t, i) => `
+  <div class="panel kpi">
+    <div><p class="kpi-label">${t.label}</p>
+    <p class="kpi-value">${t.value}<span>${t.unit}</span></p>
+    <p class="kpi-sub">${t.sub}</p></div>
+    ${t.ring ? '<div id="ring"></div>' : ""}
+  </div>`).join("");
+ring(document.getElementById("ring"), k.winRate, { size: 60, stroke: 7 });
+
+lineChart(document.getElementById("line"), { values: REVENUE_WON, labels: MONTHS, w: 640, h: 240 });
+barChart(document.getElementById("bars"), { series: [{ values: DEALS_WON, color: C.green }, { values: DEALS_LOST, color: C.raspberry }], labels: MONTHS, w: 460, h: 240 });
+
+const funnelTop = FUNNEL[0].value;
+document.getElementById("funnel").innerHTML = FUNNEL.map((f, i) => {
+  const s = stage(f.stage), pct = (f.value / funnelTop) * 100;
+  const conv = i ? Math.round((f.value / FUNNEL[i - 1].value) * 100) + "% of previous" : "All deals";
+  return `<div class="f-row">
+    <span class="f-name">${s.name}</span>
+    <div class="f-track"><div class="f-bar" style="width:${pct}%;background:${s.color};color:${s.ink}">
+      <b>${moneyBare(f.value)}</b><span>${f.count} deals</span></div></div>
+    <span class="f-conv">${conv}</span></div>`;
+}).join("");
+
+const open = STAGES.slice(0, 4).map((s) => ({ s, v: sum(dealsIn(s.key), (d) => d.value), e: sum(dealsIn(s.key), expected), n: dealsIn(s.key).length }));
+const tot = sum(open, (o) => o.v);
+document.getElementById("stack").innerHTML = `
+  <div class="stack">${open.map((o) => `<div style="flex:${o.v};background:${o.s.color}"></div>`).join("")}</div>
+  <table class="mini">
+    <thead><tr><th>Stage</th><th>Deals</th><th class="r">Value</th><th class="r">Expected</th></tr></thead>
+    <tbody>${open.map((o) => `<tr><td><i class="dot" style="background:${o.s.color}"></i>${o.s.name}</td><td class="mono">${o.n}</td><td class="r mono">${money(o.v)}</td><td class="r mono">${money(o.e)}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td>Total</td><td class="mono">9</td><td class="r mono">${money(tot)}</td><td class="r mono">${money(k.expected)}</td></tr></tfoot>
+  </table>`;
+
+document.getElementById("feed").innerHTML = ACTIVITY.slice(0, 7).map((a) => `
+  <li><span class="ic ic-${a.kind}">${icon(a.kind, 15)}</span>
+    <div><p>${a.text}</p>
+    <p class="meta">${a.on ? `<a class="link" href="#">${a.on}</a>` : `<span class="unlinked">${icon("unlink", 12)} No longer linked</span>`} · ${a.when}</p></div></li>`).join("");
+
+const fu = (list) => list.map((f) => `
+  <label class="fu ${f.overdue ? "over" : ""}"><input type="checkbox"><span class="box"></span>
+    <div><p>${f.text}</p><p class="meta">${f.who}</p></div>
+    <span class="due mono">${f.due}<small>${f.days}</small></span></label>`).join("");
+document.getElementById("follow").innerHTML =
+  `<p class="group over-h">${icon("alert", 14)} Overdue · 3</p>${fu(FOLLOWUPS.filter((f) => f.overdue))}
+   <p class="group">${icon("calendar", 14)} Upcoming · 3</p>${fu(FOLLOWUPS.filter((f) => !f.overdue))}`;
+</script>
+</body>
+</html>

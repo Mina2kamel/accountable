@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Classic · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a-classic.css">
+<script src="shared/mockup.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" data-active="pipeline"></aside>
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <h1>Pipeline</h1>
+        <p class="muted">Drag a card to change its stage or its place in a column.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search" id="search"></div>
+        <button class="btn primary" id="b2"></button>
+      </div>
+    </header>
+    <section class="board-sum" id="sum"></section>
+    <section class="board" id="board"></section>
+  </main>
+</div>
+<script>
+renderSidebar();
+document.getElementById("search").innerHTML = icon("search", 16) + "Search deals";
+document.getElementById("b2").innerHTML = icon("plus", 16) + "New deal";
+
+const openDeals = DEALS.filter((d) => !["won", "lost"].includes(d.stage));
+document.getElementById("sum").innerHTML = [
+  ["Open value", money(sum(openDeals, (d) => d.value))],
+  ["Expected revenue", money(sum(openDeals, expected))],
+  ["Open deals", openDeals.length],
+  ["Late", `<span class="late">3 late</span>`],
+].map(([l, v]) => `<div class="panel"><p class="kpi-label">${l}</p><p class="mono" style="font-size:20px;font-weight:600;margin-top:2px">${v}</p></div>`).join("");
+
+const card = (d, extra = "") => `
+  <article class="card ${d.late ? "is-late" : ""} ${extra}">
+    <h3>${d.name}</h3>
+    <p class="org">${d.org}</p>
+    <div class="row"><span class="val">${money(d.value)}</span><span class="prob">${d.prob}%</span></div>
+    <div class="row"><span class="date">${icon("calendar", 12)}${d.close}</span>${d.late ? '<span class="late">Late</span>' : ""}</div>
+  </article>`;
+
+document.getElementById("board").innerHTML = STAGES.map((s) => {
+  const ds = dealsIn(s.key);
+  const closed = s.key === "won" || s.key === "lost";
+  let cards = ds.map((d) => card(d)).join("");
+  if (s.key === "proposal") cards = card(ds[1]);                         // first card is being dragged
+  if (s.key === "negotiation") cards = card(ds[0]) + `<div class="placeholder"></div>` + card(ds[1]);
+  return `<div class="col ${closed ? "closed" : ""}" ${s.key === "negotiation" ? 'style="position:relative"' : ""}>
+    <div class="col-head">
+      <div class="col-title"><b><i class="dot" style="background:${s.color};margin:0"></i>${s.name}</b><span class="count">${ds.length}</span></div>
+      <div class="col-figs">${money(sum(ds, (d) => d.value))}${closed ? "" : `<span>${money(sum(ds, expected))} <em>expected</em></span>`}</div>
+    </div>
+    ${cards}
+    ${s.key === "negotiation" ? `<div style="position:absolute;left:-14px;top:268px;width:calc(100% - 4px)">${card(dealsIn("proposal")[0], "dragging")}</div>` : ""}
+    <a class="add" href="#">${icon("plus", 14)}Add deal</a>
+  </div>`;
+}).join("");
+</script>
+</body>
+</html>

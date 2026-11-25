@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B · Midnight header · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b-midnight.css">
+<script src="shared/mockup.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in" id="sidebar" data-active="pipeline"></div></header>
+
+<section class="hero" style="padding-bottom:84px">
+  <div class="hero-in" style="display:block">
+    <div class="page-title">
+      <div>
+        <h1>Pipeline</h1>
+        <p id="totals" class="mono" style="font-size:14px;margin-top:4px"></p>
+      </div>
+      <div class="tools"><div class="search" id="search"></div><button class="btn" id="add"></button></div>
+    </div>
+    <div class="river" id="river"></div>
+  </div>
+</section>
+
+<main class="main" style="margin-top:-58px">
+  <section class="board" id="board"></section>
+</main>
+
+<script>
+renderSidebar();
+document.getElementById("search").innerHTML = icon("search", 16) + "Search deals";
+document.getElementById("add").innerHTML = icon("plus", 16) + "New deal";
+
+const openDeals = DEALS.filter((d) => !["won", "lost"].includes(d.stage));
+const ov = sum(openDeals, (d) => d.value), oe = sum(openDeals, expected);
+document.getElementById("totals").innerHTML = `<span style="color:#fff;font-weight:600">${money(ov)}</span> open · <span style="color:var(--green);font-weight:600">${money(oe)}</span> expected · 9 open deals, 3 late`;
+
+// Stage river: open value share per stage.
+document.getElementById("river").innerHTML = STAGES.slice(0, 4).map((s) => {
+  const v = sum(dealsIn(s.key), (d) => d.value);
+  const bg = s.key === "negotiation" ? "#0E5A72" : s.color, ink = s.key === "negotiation" ? "#fff" : s.ink;
+  return `<div style="flex:${v};background:${bg};color:${ink}"><b>${short(v)} USD</b><span>${s.name} · ${Math.round((v / ov) * 100)}%</span></div>`;
+}).join("");
+
+const card = (d, cls = "") => `
+  <article class="card ${d.late ? "is-late" : ""} ${cls}">
+    <h3>${d.name}</h3>
+    <div class="ringbox" data-p="${d.prob}" data-c="${stage(d.stage).color}"></div>
+    <p class="org">${d.org}</p>
+    <div class="foot"><span class="val">${money(d.value)}</span>
+      <span class="date">${d.close.replace(/ 20\d\d$/, "")}${d.late ? '<span class="late">Late</span>' : ""}</span></div>
+  </article>`;
+
+document.getElementById("board").innerHTML = STAGES.map((s) => {
+  const ds = dealsIn(s.key), closed = ["won", "lost"].includes(s.key);
+  let cards = ds.map((d) => card(d)).join("");
+  if (s.key === "new") cards = card(ds[0]) + `<div class="drop">Drop to place it here</div>` + card(ds[1], "lift") + card(ds[2]);
+  return `<div class="col">
+    <div class="col-head">
+      <span class="pill" style="background:${s.color};color:${s.ink}">${s.name}<span class="n">${ds.length}</span></span>
+      <p class="v">${moneyBare(sum(ds, (d) => d.value))} <small>USD</small></p>
+      <p class="e">${closed ? "Last 6 months" : `<b>${moneyBare(sum(ds, expected))}</b> USD expected`}</p>
+    </div>
+    ${cards}
+    <a class="add" href="#">${icon("plus", 14)}Add deal</a>
+  </div>`;
+}).join("");
+
+document.querySelectorAll(".ringbox").forEach((b) => ring(b, +b.dataset.p, { size: 40, stroke: 5, color: b.dataset.c === C.midnight ? C.midnight : b.dataset.c }));
+</script>
+</body>
+</html>

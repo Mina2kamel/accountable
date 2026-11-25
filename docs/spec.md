@@ -90,7 +90,7 @@ Requirement numbers are used by the tests. "Must" items are needed for the MVP t
 - **P2.** Each card shows the deal name, organization, value, probability, close date and a Late badge when late. Clicking a card opens the deal.
 - **P3.** Dragging a card to another column changes the deal's stage (with E4, E6, E7). Dragging within a column, or dropping at any point in another column, puts it at exactly that place. The place is kept after refresh and restart.
 - **P4.** The board header shows the total value and expected revenue of open deals (not Won or Lost). Each column header shows its deal count, total value and expected revenue. All of these change the moment a card moves.
-- **P5.** Each column has an "Add deal" button that opens the new deal form with that stage set. The new deal goes to the top of the column.
+- **P5.** Each column has a "+" button (labelled "Add a deal at Proposal" for screen readers) that opens the new deal form with that stage set. The new deal goes to the top of the column.
 - **P6.** Cards can also be moved with the keyboard (provided by the drag-and-drop library).
 - **P7.** A deal whose stage changes from a form or the deal page goes to the top of its new column.
 
@@ -106,7 +106,7 @@ Requirement numbers are used by the tests. "Must" items are needed for the MVP t
 - **H1.** Figures: open pipeline value, expected revenue of open deals, revenue won this month, deals won this month, and win rate over the last 6 months (won ÷ (won + lost), by close date).
 - **H2.** A line chart of revenue won per month for the last 6 months, this month included.
 - **H3.** A bar chart of deals won and deals lost per month for the same 6 months.
-- **H4.** A visual of the pipeline: a funnel of value reaching each open stage and Won (Decision 4), and next to it a stacked bar of open value by stage.
+- **H4.** A visual of the pipeline: a top-down funnel of value reaching each open stage and Won (Decision 4), drawn as described under Dashboard below.
 - **H5.** Recent activity: the latest 10 activities and stage changes, each linking to its contact or deal (or marked "No longer linked").
 - **H6.** Follow-ups: every follow-up not done, overdue first (date before today), then upcoming, soonest first. Overdue ones are marked in Raspberry. Each can be marked done from here, which removes it from the list.
 - **H7.** All figures are computed from the current data on each visit, so a deal marked Won or a new follow-up shows at once.
@@ -249,7 +249,9 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 
 ### Screens and look
 
-**Shell.** A white sidebar on the `#F0F4F5` page background, with the Accountable wordmark at the top and links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with a Lucide icon. The current page's link has a pale Sea Green fill and Midnight text. Content sits in white, rounded (12 px) panels with no outline and a soft shadow. No single-edge borders, no top-of-page rule, gradients kept to the funnel at most.
+**Design direction (chosen 25 November 2026).** Three directions were mocked up in `docs/mockups/` (A Classic, B Midnight header, C Rail). The chosen direction is B's shell and dashboard, with C's kanban board style and a new top-down funnel. Mockup D shows it and is the visual reference for building: `docs/mockups/d-final-dashboard.html` and `docs/mockups/d-final-pipeline.html`, each with a screenshot beside it. Where this section and mockup D differ, this section wins.
+
+**Shell.** A Midnight (`#073B4C`) top bar across the page, holding the Accountable mark and wordmark on the left, then links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with a Lucide icon and Sea Mist text. The current page's link is a Sea Green pill with Midnight text. On the right, a quiet "All changes saved" note. Under the bar, each page has a Midnight band holding its title and key figures, and the first row of white panels overlaps the band's lower edge. The rest of the page is `#F0F4F5`. Content sits in white panels rounded at 18 px, with no outline and a soft shadow. No single-edge borders, no top-of-page rule, no gradient fills except the light area under the revenue line.
 
 **Type.** Instrument Sans for headings and text (page titles 28 px semibold, body 14 px). JetBrains Mono for money, percentages, dates in tables and record ids, with tabular figures so columns line up. Instrument Serif only for the dashboard's greeting line, for example "Tuesday, 25 November".
 
@@ -261,13 +263,19 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 
 **Record pages.** A header with the name, key facts and Edit and Delete buttons. Below, two columns: details and linked records on the left, the timeline on the right with "Log activity" at its top. Timeline entries have a colored icon per type (note, call, email, stage change) on a vertical line.
 
-**Pipeline.** Six columns side by side, scrolling sideways if needed. Each column header has a thin top bar in its stage color, the stage name, count, total and expected revenue, and "Add deal". Cards are white with the deal name, organization, value in mono, probability, close date and Late badge. The dragged card lifts with a shadow, and a placeholder shows where it will land. The board's open totals sit above the columns.
+**Pipeline** (mockup C's board in mockup B's shell).
+- Midnight band: the title "Pipeline", a line of open totals in mono ("$350,500 USD open · $177,500 USD expected · 9 open deals, 3 late", with expected revenue in Sea Green), the search box and the "New deal" button. Under them, a stage bar splits open value across New, Qualified, Proposal and Negotiation, each segment sized by its value and showing its value and share. These figures change the moment a card moves (P4).
+- Board, on the light page below the band: six columns side by side with no column background, scrolling sideways if needed. Each column header has a small square in the stage color, the stage name and count, a "+" button that adds a deal at that stage (P5), then the column's total value and expected revenue (Won and Lost show "Last 6 months" instead of expected).
+- Cards are white, rounded at 12 px: a small square with the organization's initials in the stage color, the deal name and organization, the value in mono with the probability, a thin probability bar in the stage color, and "Close 12 Dec 2026". A late card has a pale Raspberry fill, its close date in Raspberry and a "Late" badge. Won and Lost cards are slightly faded.
+- While dragging, the card lifts and tilts slightly with a deeper shadow, its old place fades, the column under it turns pale Sea Green, and a Sea Green slot opens where it will land.
 
-**Dashboard.**
-- Top row: five figure tiles (H1), each with a small label, the figure in large mono type, and a one-line comparison where it helps ("vs $31K USD last month").
-- Middle row: the revenue line chart (Sea Green line with a light area fill) beside the won-and-lost bar chart (Sea Green won, Raspberry lost).
-- Pipeline row: the funnel (H4) as horizontal bars narrowing by stage, in stage colors, with value and deal count on each, beside a stacked bar of open value by stage.
-- Bottom row: recent activity and follow-ups side by side. Follow-ups have a checkbox to mark done, overdue ones grouped first under an "Overdue" heading in Raspberry.
+**Dashboard** (mockup B).
+- Midnight band: the greeting in Instrument Serif ("Wednesday, 25 November"), a plain one-line summary under it ("3 follow-ups are overdue and 3 deals are past their close date."), and on the right three large mono figures: open pipeline, expected revenue (in Sea Green) and revenue won this month, each with a short note under it (open deal count; "Value × probability"; deals won this month and last month's revenue).
+- First row: the revenue won line chart (Sea Green line, light area fill, last point marked with its value), with a strip under it giving each month's revenue and deals won; beside it, the follow-ups panel (H6). Each follow-up has a small calendar tile with the day and month, the task, who or what it's for, and a round checkbox to mark it done. Overdue ones come first, with a pale Raspberry fill, a Raspberry calendar tile and "7 days overdue" in Raspberry.
+- Second row, three panels:
+  - **Sales funnel** (H4), the widest of the three. A top-down funnel: an open elliptical rim at the top, as if looking into it, then one curved slice per stage (New, Qualified, Proposal, Negotiation, Won) in the stage colors, narrowing by the value that reaches each stage, ending in a short spout under Won. A white seam separates the slices, and a soft flat highlight on the left side gives depth. Each slice shows its value in short form. To the right, a dotted leader line from each slice leads to its label: stage name, full value with USD, deal count and the share carried on from the stage before ("91% carried on"). Drawn as SVG from the dashboard data.
+  - **Won and lost:** the bar chart of deals won (Sea Green) and lost (Raspberry) per month, with the win rate under it as a ring and "7 won, 4 lost in 6 months".
+  - **Recent activity** (H5): a vertical timeline with a colored dot per type (call Sea Green, note Marigold, email Cerulean, stage change Midnight), the description, a link to the contact or deal (or "No longer linked" in italics) and the time.
 
 **Empty and error states.** Empty lists say what's missing and offer the add button ("No deals yet. Add a deal."). If the backend can't be reached, a panel says "Can't reach Accountable's server. Is `npm run dev` still running?"
 

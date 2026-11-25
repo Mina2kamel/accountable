@@ -1,0 +1,120 @@
+/* Mockup B · Midnight header: dark top bar, wide hero, roomy layout. */
+:root {
+  --green: #06D6A0; --green-ink: #048A67; --green-pale: #DDF8F0;
+  --marigold: #FFC145; --coral: #F78C6B; --cerulean: #118AB2;
+  --raspberry: #EF476F; --raspberry-ink: #C9264D; --raspberry-pale: #FDE6EB;
+  --midnight: #073B4C; --mist: #CDD8DB; --page: #F0F4F5; --line: #E6ECEE;
+  --soft: 0 1px 2px rgba(7, 59, 76, .05), 0 8px 24px rgba(7, 59, 76, .06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 14px/1.45 "Instrument Sans", sans-serif; color: var(--midnight); background: var(--page); }
+a { color: inherit; text-decoration: none; }
+.mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+.muted { color: rgba(7, 59, 76, .6); font-size: 13px; }
+.link { color: var(--cerulean); font-weight: 500; }
+
+/* Top bar */
+.topbar { background: var(--midnight); color: var(--mist); }
+.topbar-in { max-width: 1360px; margin: 0 auto; padding: 14px 40px; display: flex; align-items: center; gap: 36px; }
+.topbar .brand { display: flex; align-items: center; gap: 10px; }
+.topbar .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--green); color: var(--midnight); display: grid; place-items: center; font-weight: 700; }
+.topbar .word { font-weight: 700; font-size: 17px; color: #fff; }
+.topbar nav { display: flex; gap: 4px; }
+.topbar nav a { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-weight: 500; }
+.topbar nav a.active { background: var(--green); color: var(--midnight); font-weight: 600; }
+.topbar .me { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.topbar .me .saved { width: 22px; height: 22px; border-radius: 50%; background: rgba(6, 214, 160, .2); color: var(--green); display: grid; place-items: center; }
+.topbar .me small { display: none; }
+.topbar .me b { font-weight: 500; }
+
+/* Hero band continues the Midnight surface under the bar */
+.hero { background: var(--midnight); color: var(--mist); padding: 12px 0 96px; }
+.hero-in, .main { max-width: 1360px; margin: 0 auto; padding: 0 40px; }
+.hero-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: end; }
+.greet { font: italic 400 34px/1.1 "Instrument Serif", serif; color: #fff; margin: 18px 0 4px; }
+.hero p.sub { font-size: 15px; opacity: .85; }
+.hero-figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.hero-figs .lab { font-size: 13px; opacity: .8; }
+.hero-figs .num { font: 600 32px/1.15 "JetBrains Mono"; color: #fff; letter-spacing: -.03em; margin-top: 4px; }
+.hero-figs .num small { font-size: 13px; color: var(--mist); letter-spacing: 0; margin-left: 4px; font-weight: 500; }
+.hero-figs .num.green { color: var(--green); }
+.hero-figs .note { font-size: 12.5px; opacity: .75; margin-top: 2px; }
+
+.main { margin-top: -72px; display: flex; flex-direction: column; gap: 22px; padding-bottom: 48px; }
+.panel { background: #fff; border-radius: 18px; padding: 22px 24px; box-shadow: var(--soft); min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: -.015em; color: #fff; }
+h2 { font-size: 16px; font-weight: 600; }
+.grid { display: grid; gap: 22px; }
+.g-8-4 { grid-template-columns: 2fr 1fr; }
+.g-3 { grid-template-columns: 1.15fr 1fr 1fr; }
+
+.legend { display: flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(7, 59, 76, .7); }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-left: 10px; }
+.tabs { display: flex; background: var(--page); border-radius: 999px; padding: 3px; font-size: 12.5px; font-weight: 600; }
+.tabs span { padding: 5px 12px; border-radius: 999px; color: rgba(7, 59, 76, .6); }
+.tabs span.on { background: #fff; color: var(--midnight); box-shadow: 0 1px 2px rgba(7,59,76,.1); }
+
+.month-strip { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.month-strip div { text-align: center; }
+.month-strip b { display: block; font: 600 13px "JetBrains Mono"; }
+.month-strip span { font-size: 12px; color: rgba(7, 59, 76, .55); }
+
+.fu-list { display: flex; flex-direction: column; gap: 8px; }
+.fu { display: grid; grid-template-columns: 46px 1fr 22px; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: var(--page); }
+.fu .cal { border-radius: 10px; background: #fff; text-align: center; padding: 4px 0; line-height: 1.1; }
+.fu .cal b { display: block; font: 600 17px "JetBrains Mono"; }
+.fu .cal span { font-size: 11px; text-transform: uppercase; font-weight: 600; color: rgba(7, 59, 76, .6); }
+.fu.over { background: var(--raspberry-pale); }
+.fu.over .cal { background: var(--raspberry); color: #fff; }
+.fu.over .cal span { color: rgba(255,255,255,.85); }
+.fu p { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.fu .meta { font-weight: 400; font-size: 12px; color: rgba(7, 59, 76, .6); margin-top: 2px; }
+.fu .over-t { color: var(--raspberry-ink); font-weight: 600; }
+.box { width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px rgba(7, 59, 76, .25); }
+
+.feed { list-style: none; }
+.feed li { display: grid; grid-template-columns: 12px 1fr; gap: 12px; padding: 0 0 14px; position: relative; }
+.feed li::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: 0; width: 2px; background: var(--line); }
+.feed li:last-child::before { display: none; }
+.feed .pip { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; position: relative; z-index: 1; }
+.feed p { font-size: 13.5px; font-weight: 500; line-height: 1.35; }
+.feed .meta { font-size: 12px; color: rgba(7, 59, 76, .55); margin-top: 2px; }
+.unlinked { font-style: italic; }
+
+.funnel-svg text { font-family: "Instrument Sans"; }
+
+/* Pipeline page */
+.page-title { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; }
+.page-title p { opacity: .8; }
+.tools { display: flex; gap: 10px; }
+.search { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); color: var(--mist); border-radius: 999px; padding: 9px 16px; width: 260px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px "Instrument Sans"; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--green); color: var(--midnight); }
+.river { display: flex; gap: 4px; margin-top: 26px; }
+.river div { border-radius: 10px; padding: 10px 14px; min-width: 0; }
+.river b { display: block; font: 600 14px "JetBrains Mono"; }
+.river span { font-size: 12px; opacity: .85; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 10px; }
+.col-head { background: #fff; border-radius: 16px; padding: 14px; box-shadow: var(--soft); }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-weight: 600; font-size: 13px; }
+.pill .n { font: 600 11.5px "JetBrains Mono"; opacity: .8; }
+.col-head .v { font: 600 16px "JetBrains Mono"; margin-top: 10px; letter-spacing: -.02em; }
+.col-head .v small { font-size: 11.5px; font-weight: 500; color: rgba(7,59,76,.55); letter-spacing: 0; }
+.col-head .e { font-size: 12px; color: rgba(7, 59, 76, .6); margin-top: 1px; }
+.col-head .e b { font: 500 12px "JetBrains Mono"; color: var(--midnight); }
+.card { background: #fff; border-radius: 16px; padding: 14px; box-shadow: var(--soft); display: grid; grid-template-columns: 1fr 40px; gap: 4px 10px; }
+.card h3 { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.card .org { font-size: 12.5px; color: rgba(7, 59, 76, .6); grid-column: 1; }
+.card .ringbox { grid-row: 1 / span 2; grid-column: 2; }
+.card .foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.card .val { font: 600 13px "JetBrains Mono"; }
+.card .date { font-size: 12px; color: rgba(7, 59, 76, .6); }
+.card.is-late { background: var(--raspberry-pale); }
+.card.is-late .foot { border-top-color: rgba(239, 71, 111, .25); }
+.card.is-late .date { color: var(--raspberry-ink); font-weight: 600; }
+.late { background: var(--raspberry); color: #fff; font-weight: 600; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+.card.lift { transform: rotate(-2deg) translateY(-4px); box-shadow: 0 20px 40px rgba(7, 59, 76, .22); }
+.drop { height: 104px; border-radius: 16px; background: var(--green-pale); box-shadow: inset 0 0 0 2px var(--green); display: grid; place-items: center; font-size: 12.5px; font-weight: 600; color: var(--green-ink); }
+.add { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 10px; border-radius: 14px; font-weight: 600; font-size: 13px; color: rgba(7, 59, 76, .65); background: rgba(7, 59, 76, .05); }
+.ghosted { opacity: .35; }

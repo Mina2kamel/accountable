@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup D · Final direction · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="d-final.css">
+<script src="shared/mockup.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in" id="sidebar" data-active="pipeline"></div></header>
+
+<section class="hero" style="padding-bottom:30px">
+  <div class="hero-in" style="display:block">
+    <div class="page-title">
+      <div>
+        <h1>Pipeline</h1>
+        <p id="totals" class="mono" style="font-size:14px;margin-top:4px"></p>
+      </div>
+      <div class="tools"><div class="search" id="search"></div><button class="btn" id="add"></button></div>
+    </div>
+    <div class="river" id="river"></div>
+  </div>
+</section>
+
+<main class="main board-wrap" style="margin-top:22px">
+  <section class="board" id="board"></section>
+</main>
+
+<script>
+renderSidebar();
+document.getElementById("search").innerHTML = icon("search", 16) + "Search deals";
+document.getElementById("add").innerHTML = icon("plus", 16) + "New deal";
+
+const openDeals = DEALS.filter((d) => !["won", "lost"].includes(d.stage));
+const ov = sum(openDeals, (d) => d.value), oe = sum(openDeals, expected);
+document.getElementById("totals").innerHTML = `<span style="color:#fff;font-weight:600">${money(ov)}</span> open · <span style="color:var(--green);font-weight:600">${money(oe)}</span> expected · 9 open deals, 3 late`;
+
+document.getElementById("river").innerHTML = STAGES.slice(0, 4).map((s) => {
+  const v = sum(dealsIn(s.key), (d) => d.value);
+  const bg = s.key === "negotiation" ? "#0E5A72" : s.color, ink = s.key === "negotiation" ? "#fff" : s.ink;
+  return `<div style="flex:${v};background:${bg};color:${ink}"><b>${short(v)} USD</b><span>${s.name} · ${Math.round((v / ov) * 100)}%</span></div>`;
+}).join("");
+
+const initials = (o) => o.split(" ").filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("");
+const card = (d, cls = "") => {
+  const s = stage(d.stage);
+  return `<article class="card ${d.late ? "is-late" : ""} ${cls}">
+    <div class="top"><span class="av" style="background:${s.color};color:${s.ink}">${initials(d.org)}</span>
+      <div><h3>${d.name}</h3><p class="org">${d.org}</p></div></div>
+    <div class="row"><span class="val">${money(d.value)}</span><span class="mono" style="font-size:11.5px">${d.prob}%</span></div>
+    <div class="pbar"><i style="width:${d.prob}%;background:${s.color}"></i></div>
+    <div class="row"><span class="date">Close ${d.close}</span>${d.late ? '<span class="late">Late</span>' : ""}</div>
+  </article>`;
+};
+
+document.getElementById("board").innerHTML = STAGES.map((s) => {
+  const ds = dealsIn(s.key), closed = ["won", "lost"].includes(s.key);
+  let cards = ds.map((d) => card(d)).join("");
+  // A Qualified deal is being dragged into Proposal: the target column lights up and a slot opens.
+  if (s.key === "qualified") cards = card(ds[0], "faded") + card(ds[1]);
+  if (s.key === "proposal") cards = card(ds[0]) + `<div class="slot"></div>` + `<div style="margin-top:-96px;margin-left:-22px;margin-right:22px">${card(dealsIn("qualified")[0], "lift")}</div>` + card(ds[1]);
+  return `<div class="col ${closed ? "closed" : ""} ${s.key === "proposal" ? "over" : ""}">
+    <div class="ch"><span class="t"><span class="sw" style="background:${s.color}"></span>${s.name}<span class="cnt">${ds.length}</span></span>
+      <a class="plus" href="#" title="Add a deal at ${s.name}">${icon("plus", 14)}</a></div>
+    <div class="cf"><b>${money(sum(ds, (d) => d.value))}</b><br>${closed ? "Last 6 months" : `${money(sum(ds, expected))} expected`}</div>
+    ${cards}
+  </div>`;
+}).join("");
+</script>
+</body>
+</html>
