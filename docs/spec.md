@@ -1,30 +1,30 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design for building the MVP. It follows `docs/TECH_STACK.md` and the brand guidelines (`docs/BRAND.md`). Where the intent leaves a choice open, this spec makes one and lists it under Concerns.
+This spec turns `docs/intent.md` into requirements and a design for building the MVP. It follows `docs/TECH_STACK.md` and the brand guidelines (`docs/BRAND.md`). Where the intent left a choice open, this spec made one and listed it under Decisions.
 
-## Concerns
+## Decisions
 
-Each concern has a proposed answer, which the rest of the spec already uses. Please confirm or change them before building starts.
+These started as concerns with proposed answers. All 12 proposals were agreed on 25 November 2026, and the rest of the spec uses them. The ones that change what the product does are also recorded in `docs/intent.md`.
 
 1. **Unlinked activities (the open question in the intent).** When a contact or deal is deleted, its activities lose their link and leave every timeline.
-   *Proposed:* they still show in the dashboard's recent activity, marked "No longer linked". An open follow-up among them still shows in the follow-ups list, with the same mark, until it is marked done or deleted. They can't be searched for or re-linked in the MVP.
+   *Agreed:* they still show in the dashboard's recent activity, marked "No longer linked". An open follow-up among them still shows in the follow-ups list, with the same mark, until it is marked done or deleted. They can't be searched for or re-linked in the MVP.
 2. **Close date when a deal is won or lost.** The dashboard counts deals won and revenue won by month, using the close date. If a deal is marked Won but keeps a close date three months away, it lands in the wrong month or outside the chart.
-   *Proposed:* when a deal moves to Won or Lost and its close date is empty or in the future, the close date becomes today. A close date already in the past is kept. The user can still edit it.
-3. **What "late" means.** *Proposed:* a deal is late when its stage is not Won or Lost and its close date is before today, in the computer's local time. A deal with no close date is never late.
+   *Agreed:* when a deal moves to Won or Lost and its close date is empty or in the future, the close date becomes today. A close date already in the past is kept. The user can still edit it.
+3. **What "late" means.** *Agreed:* a deal is late when its stage is not Won or Lost and its close date is before today, in the computer's local time. A deal with no close date is never late.
 4. **The sales funnel needs stage history.** "How much value reaches each stage" can't be told from current stages alone, because a lost deal no longer says how far it got.
-   *Proposed:* a deal reaches its current stage and every open stage before it. A won deal reaches every open stage. A lost deal reaches the stage it was in just before Lost, found from its stage-change entries (or New if there are none). The funnel covers deals created in the last 6 months.
+   *Agreed:* a deal reaches its current stage and every open stage before it. A won deal reaches every open stage. A lost deal reaches the stage it was in just before Lost, found from its stage-change entries (or New if there are none). The funnel covers deals created in the last 6 months.
 5. **Stage-change entries are not activities.** The intent's activity types are note, call and email, but stage changes also appear on timelines.
-   *Proposed:* stage changes are stored as their own kind of entry. They can't be edited or deleted by hand. They show on the deal's timeline, on its main contact's timeline and in the dashboard's recent activity. When a deal is deleted, its stage-change entries are deleted with it, because "Moved from Proposal to Negotiation" means nothing without the deal.
-6. **Changing stage and probability in the same save.** *Proposed:* if the edit form changes the stage and the probability is left as it was, the deal takes the new stage's usual probability. If the user also typed a probability, that one is kept.
+   *Agreed:* stage changes are stored as their own kind of entry. They can't be edited or deleted by hand. They show on the deal's timeline, on its main contact's timeline and in the dashboard's recent activity. When a deal is deleted, its stage-change entries are deleted with it, because "Moved from Proposal to Negotiation" means nothing without the deal.
+6. **Changing stage and probability in the same save.** *Agreed:* if the edit form changes the stage and the probability is left as it was, the deal takes the new stage's usual probability. If the user also typed a probability, that one is kept.
 7. **A deal's main contact at another organization.** The intent allows a deal's main contact to belong to a different organization than the deal.
-   *Proposed:* allowed. In the deal form, once an organization is picked, its contacts are listed first, but any contact can be chosen.
+   *Agreed:* allowed. In the deal form, once an organization is picked, its contacts are listed first, but any contact can be chosen.
 8. **Brand colors for six stages.** The brand gives five colors for things side by side, and there are six stages.
-   *Proposed:* New is Cerulean, Qualified is Marigold, Proposal is Coral, Negotiation is Midnight, Won is Sea Green and Lost is Raspberry. Late deals use Raspberry too, as an alert, which Lost shares. The charts use the brand order: Sea Green, Marigold, Coral, Cerulean, Raspberry.
-9. **"Money is always shown with its currency."** *Proposed:* full amounts are shown as `$48,500 USD` in tables, cards and forms. Large figures on dashboard tiles and chart axes are shortened to `$1.2M USD` and `$40K`, with the axis title saying USD. Values are whole dollars.
+   *Agreed:* New is Cerulean, Qualified is Marigold, Proposal is Coral, Negotiation is Midnight, Won is Sea Green and Lost is Raspberry. Late deals use Raspberry too, as an alert, which Lost shares. The charts use the brand order: Sea Green, Marigold, Coral, Cerulean, Raspberry.
+9. **"Money is always shown with its currency."** *Agreed:* full amounts are shown as `$48,500 USD` in tables, cards and forms. Large figures on dashboard tiles and chart axes are shortened to `$1.2M USD` and `$40K`, with the axis title saying USD. Values are whole dollars.
 10. **What "one command, no internet" needs.** Node.js and uv must already be installed, and the first `npm install` needs the internet to download packages. After that, Accountable runs offline.
-    *Proposed:* `docs/STATUS.md` gives a short setup for a non-technical person: install Node.js and uv, run `npm install` once, then `npm run dev`. Fonts are bundled with the app (from `@fontsource` packages) instead of loaded from Google Fonts, so nothing is fetched at run time.
+    *Agreed:* `docs/STATUS.md` gives a short setup for a non-technical person: install Node.js and uv, run `npm install` once, then `npm run dev`. Fonts are bundled with the app (from `@fontsource` packages) instead of loaded from Google Fonts, so nothing is fetched at run time.
 11. **Search and sort happen in the browser.** With about 20 to 50 rows a table, the backend sends each table's records in full, and the browser searches and sorts them instantly. This won't hold for tens of thousands of rows, which is fine for one salesperson but will need server-side paging when the team joins.
-12. **Sample data dates.** *Proposed:* the seed builds its dates relative to the day it runs, so "6 months of history", "due soon" and "overdue" are true right after a seed. As days pass without a reseed, the data simply ages, as real data would.
+12. **Sample data dates.** *Agreed:* the seed builds its dates relative to the day it runs, so "6 months of history", "due soon" and "overdue" are true right after a seed. As days pass without a reseed, the data simply ages, as real data would.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ Requirement numbers are used by the tests. "Must" items are needed for the MVP t
 
 - **D1.** Deleting an organization keeps its contacts and deals, with no organization.
 - **D2.** Deleting a contact keeps the deals it was the main contact on, with no main contact.
-- **D3.** Deleting a contact or deal keeps its activities, with no link (see Concern 1). Deleting a deal deletes its stage-change entries (Concern 5).
+- **D3.** Deleting a contact or deal keeps its activities, with no link (see Decision 1). Deleting a deal deletes its stage-change entries (Decision 5).
 
 ### Required fields and validation
 
@@ -77,12 +77,12 @@ Requirement numbers are used by the tests. "Must" items are needed for the MVP t
 ### Deals
 
 - **E1.** Table columns: Name, Organization, Main contact, Stage, Value, Probability, Expected revenue, Close date.
-- **E2.** A late deal (Concern 3) stands out: a Raspberry "Late" badge by its close date in the table, and the same on its pipeline card.
+- **E2.** A late deal (Decision 3) stands out: a Raspberry "Late" badge by its close date in the table, and the same on its pipeline card.
 - **E3.** The deal page shows its details, linked organization and main contact, and its timeline (its own activities and stage changes, newest first). The stage can be changed from the page.
-- **E4.** Probability follows the stage: a deal takes its new stage's usual probability when its stage changes (New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%). A probability set by hand is kept until the stage changes (Concern 6). A new deal starts with its stage's usual probability unless one is typed.
+- **E4.** Probability follows the stage: a deal takes its new stage's usual probability when its stage changes (New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%). A probability set by hand is kept until the stage changes (Decision 6). A new deal starts with its stage's usual probability unless one is typed.
 - **E5.** Expected revenue = value × probability ÷ 100.
 - **E6.** Every change of stage, from any screen, records a stage-change entry, "Moved from Proposal to Negotiation", with the time.
-- **E7.** Moving to Won or Lost sets the close date as in Concern 2.
+- **E7.** Moving to Won or Lost sets the close date as in Decision 2.
 
 ### Pipeline
 
@@ -106,7 +106,7 @@ Requirement numbers are used by the tests. "Must" items are needed for the MVP t
 - **H1.** Figures: open pipeline value, expected revenue of open deals, revenue won this month, deals won this month, and win rate over the last 6 months (won ÷ (won + lost), by close date).
 - **H2.** A line chart of revenue won per month for the last 6 months, this month included.
 - **H3.** A bar chart of deals won and deals lost per month for the same 6 months.
-- **H4.** A visual of the pipeline: a funnel of value reaching each open stage and Won (Concern 4), and next to it a stacked bar of open value by stage.
+- **H4.** A visual of the pipeline: a funnel of value reaching each open stage and Won (Decision 4), and next to it a stacked bar of open value by stage.
 - **H5.** Recent activity: the latest 10 activities and stage changes, each linking to its contact or deal (or marked "No longer linked").
 - **H6.** Follow-ups: every follow-up not done, overdue first (date before today), then upcoming, soonest first. Overdue ones are marked in Raspberry. Each can be marked done from here, which removes it from the list.
 - **H7.** All figures are computed from the current data on each visit, so a deal marked Won or a new follow-up shows at once.
@@ -253,7 +253,7 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 
 **Type.** Instrument Sans for headings and text (page titles 28 px semibold, body 14 px). JetBrains Mono for money, percentages, dates in tables and record ids, with tabular figures so columns line up. Instrument Serif only for the dashboard's greeting line, for example "Tuesday, 25 November".
 
-**Color.** Midnight `#073B4C` for text. Sea Green for the main action button (Midnight text). Cerulean for links and information. Raspberry for Late, Overdue and delete buttons (white text). Small Sea Green or Marigold text is darkened (for example `#048A67` and `#B07A00`) to stay readable. Stage badges are filled pills in the stage colors from Concern 8. Contact statuses: Lead in Cerulean, Qualified in Marigold, Customer in Sea Green.
+**Color.** Midnight `#073B4C` for text. Sea Green for the main action button (Midnight text). Cerulean for links and information. Raspberry for Late, Overdue and delete buttons (white text). Small Sea Green or Marigold text is darkened (for example `#048A67` and `#B07A00`) to stay readable. Stage badges are filled pills in the stage colors from Decision 8. Contact statuses: Lead in Cerulean, Qualified in Marigold, Customer in Sea Green.
 
 **Tables.** Header row with sort arrows, rows 44 px high, a soft row hover, actions (pencil and bin icons) on the right. Search box and "New ..." button above, in the same panel.
 
@@ -271,7 +271,7 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 
 **Empty and error states.** Empty lists say what's missing and offer the add button ("No deals yet. Add a deal."). If the backend can't be reached, a panel says "Can't reach Accountable's server. Is `npm run dev` still running?"
 
-**Tone.** Short plain labels: "New deal", "Log activity", "Delete contact?". Delete dialog example: "Delete Acme Ltd? Its 4 contacts and 3 deals will be kept, with no organization." Money always with USD (Concern 9).
+**Tone.** Short plain labels: "New deal", "Log activity", "Delete contact?". Delete dialog example: "Delete Acme Ltd? Its 4 contacts and 3 deals will be kept, with no organization." Money always with USD (Decision 9).
 
 ### Testing
 
