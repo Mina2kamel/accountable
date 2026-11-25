@@ -132,27 +132,52 @@ Browser ── React app (Vite, port 5173) ──/api──▶ FastAPI (uvicorn,
 
 ### Repository layout
 
+Code is grouped by business area, not by kind of code. Everything for the MVP lives in a `crm` area; what every area needs lives in `core` (backend) or `shared` (frontend). When ERP arrives, it becomes a new area beside `crm`, without reshaping what's there. There are no extra layers: in the backend, each area module holds its own routes and queries, and is split only when it grows too big.
+
 ```
-package.json            npm scripts and the frontend workspace
-pyproject.toml, uv.lock Python project
+package.json              npm scripts and the frontend workspace
+pyproject.toml, uv.lock   Python project; declares backend/accountable as the package,
+                          so uvicorn and pytest work from the repo root on every OS
 backend/
   accountable/
-    main.py             FastAPI app and routers
-    db.py               engine, tables (SQLAlchemy Core), connection
-    schemas.py          Pydantic models for requests and replies
-    routers/            organizations, contacts, deals, activities, dashboard
-    services/           stage changes, pipeline order, dashboard figures
-    seed.py             sample data, run by `npm run seed`
-  tests/                pytest
+    main.py               create_app(): builds the FastAPI app and includes each area's router
+    core/                 shared by every area, nothing CRM-specific
+      config.py           database path (ACCOUNTABLE_DB), host 127.0.0.1, port
+      db.py               engine, the one MetaData, foreign keys on, get_conn dependency
+      clock.py            local "today" and "now", so tests can fix the date
+    crm/
+      tables.py           organizations, contacts, deals, activities
+      schemas.py          Pydantic request and reply models for the CRM
+      organizations.py    routes and queries, including delete and delete-impact
+      contacts.py         routes and queries, including delete and delete-impact
+      deals.py            routes and queries, including delete and delete-impact
+      pipeline.py         stages, usual probabilities, stage rules (E4, E6, E7), move and renumber
+      activities.py       routes, queries and timelines
+      dashboard.py        dashboard figures and the funnel
+      seed.py             sample data, run by `npm run seed`
+  tests/
+    core/                 pytest, mirroring the package
+    crm/
 frontend/
   src/
-    api/                typed fetch functions and TanStack Query hooks
-    components/         DataTable, ConfirmDialog, Timeline, StageBadge, Money ...
-    pages/              Dashboard, Organizations, Contacts, Deals, Pipeline, and record pages
-    lib/                money and date formatting, stage colors, probabilities
-    styles/             tokens.css (brand colors, fonts, spacing)
-e2e/                    Playwright tests
+    main.tsx, App.tsx     entry, router, Query provider, toasts
+    shared/
+      api/client.ts       typed fetch and error handling
+      ui/                 TopBar, PageBand, Panel, DataTable, ConfirmDelete, FormDialog,
+                          badges, Money, EmptyState, ServerDown
+      lib/                money and date formatting, stages (names, colors, probabilities)
+      styles/             tokens.css (brand colors, fonts, spacing), global.css
+    features/             one folder per area: its pages, query hooks (api.ts) and forms
+      organizations/
+      contacts/
+      deals/
+      activities/         timeline and activity form, used by contact and deal pages
+      pipeline/           board, columns, cards, stage bar, reorder logic
+      dashboard/          hero figures, charts, funnel, follow-ups, recent activity
+e2e/                      Playwright tests
 ```
+
+Unit tests sit next to the code they test in the frontend (`*.test.ts(x)`) and mirror the package in `backend/tests/`.
 
 ### Libraries
 
@@ -241,7 +266,7 @@ JSON over `/api`. Replies use the field names above. Errors use FastAPI's standa
 | `POST /api/activities` · `PATCH/DELETE /api/activities/{id}` | create, update, delete (refused for stage changes) |
 | `GET /api/dashboard` | every dashboard figure in one reply, computed with the server's local date |
 
-The stage rules (E4, E6, E7) live in one backend service used by both PATCH and move, so every path behaves the same. Expected revenue and the late flag are computed in the backend and returned, so the tables, pipeline and dashboard agree.
+The stage rules (E4, E6, E7) live in one place, `crm/pipeline.py`, used by both PATCH and move, so every path behaves the same. Expected revenue and the late flag are computed in the backend and returned, so the tables, pipeline and dashboard agree.
 
 ### Instant updates
 
