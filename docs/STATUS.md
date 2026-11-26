@@ -1,9 +1,50 @@
-The project has not yet started building.
+# Status
 
-- `docs/intent.md` updated with decisions on stage probabilities, deletes, required fields, timelines, sample data size and speed.
-- `docs/spec.md` rewritten with the MVP's requirements and design, following the brand, with 12 decisions at the top.
-- All 12 proposed answers agreed. `docs/spec.md` lists them as Decisions, and `docs/intent.md` now records them and no longer has the open question about unlinked activities. Ready to start building.
-- `docs/mockups/` holds three design directions for the dashboard and pipeline, each as HTML with a Playwright screenshot beside it: A Classic (white sidebar), B Midnight header (dark top bar and hero), C Rail (icon rail with a Today side column).
-- Design direction chosen: B's shell and dashboard, C's kanban board, and a new top-down funnel. Mockup D (`docs/mockups/d-final-*`) shows it, and `docs/spec.md` (Screens and look, H4, P5) describes it.
-- `docs/plan.md` written: files that change, nine phases of work (0 to 8), risks, and the unit, end-to-end and by-hand tests that prove it. No code yet.
-- Code layout changed to group by business area: backend `core/` and `crm/` (routes and queries together, no service layer), frontend `shared/` and `features/<area>/`. Updated in `docs/spec.md` (Repository layout) and `docs/plan.md`.
+The MVP in `docs/plan.md` is built, phases 0 to 7, and its automated Proof passes. Phase 8's hand walk-through is partly done (see "Still to do"). Nothing from the build is committed yet.
+
+## How to run Accountable
+
+You need two free tools installed once: **Node.js** (version 24 or later, from nodejs.org) and **uv** (from docs.astral.sh/uv). Then, in a terminal, in this folder:
+
+1. `npm install` — once, with an internet connection. It downloads everything Accountable needs. The first time you start the app, uv also fetches Python 3.12 if you don't have it.
+2. `npm run dev` — starts Accountable. When it says "Accountable is running. Open http://localhost:5173 in your browser", open that address. You land on the dashboard. Press Ctrl+C in the terminal to stop.
+3. `npm run seed` — any time you want to wipe your data and start again from the sample data.
+
+After step 1, Accountable works without an internet connection; its fonts are bundled. Your data is kept in `backend/data/accountable.db` on this computer. The app only listens on this computer (`127.0.0.1`).
+
+`npm test` runs every test: backend (pytest), frontend (Vitest) and end-to-end (Playwright in your installed Google Chrome). The tests start their own copy of the app on other ports with their own database, so they never touch your data. Chrome must be installed.
+
+## Done
+
+- **Phase 0, skeleton:** root `package.json` with the `frontend` workspace and the `dev`, `seed`, `test` scripts; `pyproject.toml` and `uv.lock` (Python 3.12); `playwright.config.ts`. `npm run dev` runs `python -m accountable` (FastAPI on 127.0.0.1:8000) and Vite (port 5173, proxying `/api`) with `concurrently`.
+- **Phase 1, data:** the four tables in `backend/accountable/crm/tables.py`, foreign keys on for every connection, `ON DELETE SET NULL`. Sample data in `crm/seed.py`, dated relative to today: 10 organizations in 9 industries, 25 contacts, 20 deals across all stages (3 late), 60 activities plus stage history, 3 overdue and 3 due-this-week follow-ups, one unlinked note. A new database is seeded at start-up.
+- **Phase 2, API:** CRUD for organizations, contacts, deals and activities; delete-impact; `POST /api/deals/{id}/move`; timelines; `GET /api/dashboard`. Stage rules (E4, E6, E7, Decision 6) live only in `crm/pipeline.py` and are used by PATCH and move.
+- **Phase 3, foundations:** brand tokens and mockup D's styles, bundled fonts, the Midnight shell with "All changes saved", the API client with the "Can't reach Accountable's server" state, and shared pieces (DataTable on TanStack Table 9, delete dialog with impact counts, form dialog, searchable select, badges, money).
+- **Phases 4 and 5:** Organizations, Contacts (with status filter) and Deals tables and record pages; forms with validation next to each field; timelines with log, edit, delete and follow-up done; stage change from the deal page.
+- **Phase 6, pipeline:** dnd-kit board with six columns, exact drop placement within and across columns, optimistic moves with rollback and a toast, live board, stage-bar and column totals, "+" per column, late cards, and keyboard moves (Space to pick up, arrows to move, Space to drop).
+- **Phase 7, dashboard:** greeting and summary, three hero figures, revenue line chart with month strip, won and lost bars with win-rate ring, the top-down SVG funnel, follow-ups with mark-done, recent activity. Checked by eye against `docs/mockups/d-final-dashboard.png` and `d-final-pipeline.png`.
+- **Proof, automated:** 100 backend tests, 61 frontend unit tests and 33 end-to-end tests, all passing under `npm test` on Windows. Every end-to-end test fails on any browser console error.
+- **Checked by hand:** each screen in Chrome with no console errors; `npm run seed` while the app is running resets the data; a change survives stopping and restarting the app; `npm run build -w frontend` bundles the fonts with no Google Fonts requests.
+
+## Changes from the plan
+
+- A few small files the plan didn't list: `core/errors.py` and `crm/common.py` (shared error and query helpers), `backend/accountable/__main__.py` (starts the server on 127.0.0.1, so G8 can be tested), `shared/ui/SearchBox.tsx`, `shared/ui/SearchSelect.tsx`, `shared/lib/forms.ts`, `shared/api/hooks.ts`, and `src/test/render.tsx` for tests.
+- Installed library versions are newer than the spec assumed: TanStack Table 9, React Router 8, Zod 4, Vite 8, Vitest 5, TypeScript 7.
+- Keyboard moves on the board use a small custom rule (`features/pipeline/Board.tsx`): Left and Right go to the top of the next column; Up and Down swap with the neighbouring card. dnd-kit's default needed two presses to change column.
+- The plan says to commit after each phase. Commits are left to you, so nothing is committed.
+
+## Still to do (Phase 8)
+
+- The full hand walk-through from a clean clone, following only this file, using every action the way a salesperson would (success criterion 9).
+- A run with networking switched off.
+- Checks on Mac and Linux. Only Windows has been tested.
+
+## Known limitations
+
+- No database migrations: tables are created from the code. If a later version changes them, run `npm run seed` (this wipes your data). Migrations come with Supabase.
+- Search and sort happen in the browser, which suits one salesperson's data (Decision 11).
+- The production build warns that its JavaScript bundle is over 500 kB. That doesn't matter for a local app; the app runs through `npm run dev`.
+
+## Before building
+
+- `docs/intent.md`, `docs/spec.md` (12 agreed decisions), mockups A to D with D chosen, and `docs/plan.md` were written and agreed before any code. The code layout groups by business area: backend `core/` and `crm/`, frontend `shared/` and `features/<area>/`.

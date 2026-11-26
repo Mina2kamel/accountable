@@ -77,3 +77,8 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Accountable: local data and test output
+backend/data/
+e2e/.data/
+frontend/dist/
