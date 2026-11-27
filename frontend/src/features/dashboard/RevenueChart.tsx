@@ -25,7 +25,8 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
           </defs>
           <CartesianGrid vertical={false} stroke="#E6ECEE" />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={MONTH_AXIS} dy={6} />
-          <YAxis tickFormatter={(v: number) => shortMoney(v)} tickLine={false} axisLine={false} tick={AXIS} width={48} />
+          <YAxis tickFormatter={(v: number) => shortMoney(v)} tickLine={false} axisLine={false} tick={AXIS} width={56}
+            label={{ value: "USD", angle: -90, position: "insideLeft", style: { ...AXIS, textAnchor: "middle" } }} />
           <Tooltip formatter={(v) => [formatMoney(Number(v)), "Revenue won"]} labelStyle={{ fontWeight: 600 }}
             contentStyle={{ borderRadius: 10, border: 0, boxShadow: "0 8px 24px rgba(7,59,76,.15)" }} />
           <Area type="monotone" dataKey="revenue" stroke={COLORS.green} strokeWidth={2.5} fill="url(#revenueFill)"

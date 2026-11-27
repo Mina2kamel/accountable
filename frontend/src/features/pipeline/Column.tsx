@@ -13,14 +13,12 @@ export const columnId = (stage: Stage) => `col-${stage}`;
 interface ColumnProps {
   stage: Stage;
   deals: Deal[];
-  /** Value of the column's Won or Lost deals closed in the last 6 months. */
-  closedValue?: number;
   highlight: boolean;
   onAdd: (stage: Stage) => void;
   onOpen: (deal: Deal) => void;
 }
 
-export function Column({ stage, deals, closedValue, highlight, onAdd, onOpen }: ColumnProps) {
+export function Column({ stage, deals, highlight, onAdd, onOpen }: ColumnProps) {
   const info = stageInfo(stage);
   const { setNodeRef } = useDroppable({ id: columnId(stage) });
   const sum = totals(deals);
@@ -40,7 +38,7 @@ export function Column({ stage, deals, closedValue, highlight, onAdd, onOpen }: 
         </button>
       </header>
       <div className="cf" data-testid="column-totals">
-        <b>{formatMoney(open ? sum.value : (closedValue ?? sum.value))}</b>
+        <b>{formatMoney(sum.value)}</b>
         {open ? `${formatMoney(sum.expected)} expected` : "Last 6 months"}
       </div>
       <SortableContext id={columnId(stage)} items={deals.map((d) => cardId(d.id))} strategy={verticalListSortingStrategy}>

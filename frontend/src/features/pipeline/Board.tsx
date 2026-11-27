@@ -145,13 +145,12 @@ export function useBoardDrag(deals: Deal[]) {
 
 interface BoardProps {
   board: Record<Stage, Deal[]>;
-  closedValues: Partial<Record<Stage, number>>;
   drag: ReturnType<typeof useBoardDrag>;
   onAdd: (stage: Stage) => void;
   onOpen: (deal: Deal) => void;
 }
 
-export function Board({ board, closedValues, drag, onAdd, onOpen }: BoardProps) {
+export function Board({ board, drag, onAdd, onOpen }: BoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }),
@@ -179,7 +178,6 @@ export function Board({ board, closedValues, drag, onAdd, onOpen }: BoardProps) 
             key={stage}
             stage={stage}
             deals={board[stage]}
-            closedValue={closedValues[stage]}
             highlight={!!drag.active && drag.activeStage === stage}
             onAdd={onAdd}
             onOpen={onOpen}

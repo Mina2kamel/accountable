@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from accountable.main import create_app
@@ -15,3 +16,20 @@ def test_changes_are_there_after_a_fresh_app_opens_the_same_file(empty_db):
         kept = second.get(f"/api/deals/{deal['id']}").json()
         assert kept["stage"] == "proposal"
         assert kept["timeline"][0]["description"] == "Moved from New to Proposal"
+
+
+def test_a_failed_first_seed_leaves_no_file_so_the_next_start_seeds_again(db_file, monkeypatch):
+    from accountable import main
+
+    def broken_seed(engine):
+        raise RuntimeError("seed failed")
+
+    monkeypatch.setattr(main, "seed", broken_seed)
+    with pytest.raises(RuntimeError):
+        with TestClient(main.create_app(db_file)):
+            pass
+    assert not db_file.exists()
+
+    monkeypatch.undo()
+    with TestClient(main.create_app(db_file)) as client:
+        assert len(client.get("/api/organizations").json()) > 0

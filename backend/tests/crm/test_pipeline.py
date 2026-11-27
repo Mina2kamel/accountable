@@ -37,9 +37,9 @@ def test_probability_typed_in_the_same_save_is_kept(client, make):
     assert change_stage(client, deal["id"], "proposal", "patch", probability=65)["probability"] == 65
 
 
-def test_unchanged_probability_sent_with_a_stage_change_takes_the_usual_one(client, make):
+def test_probability_typed_equal_to_the_stored_one_is_kept_on_a_stage_change(client, make):
     deal = make.deal(stage="new", probability=33)
-    assert change_stage(client, deal["id"], "proposal", "patch", probability=33)["probability"] == 50
+    assert change_stage(client, deal["id"], "proposal", "patch", probability=33)["probability"] == 33
 
 
 def test_hand_set_probability_is_kept_while_the_stage_stays(client, make):

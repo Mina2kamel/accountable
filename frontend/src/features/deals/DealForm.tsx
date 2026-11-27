@@ -113,7 +113,9 @@ export function DealForm({ open, onOpenChange, deal, defaults, onSaved }: DealFo
       name: values.name.trim(),
       stage: values.stage,
       value: Number(values.value),
-      probability: values.probability === "" ? usualProbability(values.stage) : Number(values.probability),
+      // Sent only when typed, so the backend knows to keep it on a stage change; otherwise it
+      // uses the stage's usual probability (new deal or new stage) or keeps the stored one.
+      ...(typed.current && values.probability !== "" ? { probability: Number(values.probability) } : {}),
       close_date: values.close_date || null,
       organization_id: values.organization_id,
       contact_id: values.contact_id,

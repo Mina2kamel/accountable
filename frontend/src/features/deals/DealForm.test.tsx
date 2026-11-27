@@ -80,9 +80,24 @@ describe("DealForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(JSON.parse(String(writes(mock)[0][1]!.body))).toEqual({
-      name: "Shop fit-out", stage: "proposal", value: 48500, probability: 50, close_date: null,
+      name: "Shop fit-out", stage: "proposal", value: 48500, close_date: null,
       organization_id: null, contact_id: null,
     });
+  });
+
+  it("sends a typed probability even when it equals the stored one, so a stage change keeps it (Decision 6)", async () => {
+    const mock = api();
+    const onOpenChange = vi.fn();
+    const deal = { id: 3, name: "Fit-out", stage: "new" as const, value: 1000, probability: 33, close_date: null,
+      organization_id: null, contact_id: null };
+    renderWithProviders(<DealForm open onOpenChange={onOpenChange} deal={deal} />);
+    const probability = screen.getByLabelText(/Probability/);
+    await userEvent.clear(probability);
+    await userEvent.type(probability, "33");
+    await userEvent.selectOptions(screen.getByLabelText(/Stage/), "proposal");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(JSON.parse(String(writes(mock)[0][1]!.body))).toMatchObject({ stage: "proposal", probability: 33 });
   });
 
   it("lists the organization's contacts first, but offers every contact (Decision 7)", async () => {

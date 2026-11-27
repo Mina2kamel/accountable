@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 
 import { parseDate, toIsoDate } from "../../shared/lib/dates";
 import { formatMoney } from "../../shared/lib/money";
-import { STAGE_KEYS, type Stage } from "../../shared/lib/stages";
+import { STAGE_KEYS, isOpen, type Stage } from "../../shared/lib/stages";
 import { PageBand } from "../../shared/ui/PageBand";
 import { SearchBox } from "../../shared/ui/SearchBox";
 import { LoadState } from "../../shared/ui/ServerDown";
@@ -12,7 +12,7 @@ import { DealForm } from "../deals/DealForm";
 import { useDeals, type Deal } from "../deals/api";
 import { Board, useBoardDrag } from "./Board";
 import { StageBar } from "./StageBar";
-import { boardDeals, openTotals, stageShares, totals } from "./reorder";
+import { boardDeals, openTotals, stageShares } from "./reorder";
 
 const NO_DEALS: Deal[] = [];
 
@@ -33,19 +33,16 @@ export function PipelinePage() {
   const head = openTotals(board);
   const shares = stageShares(board);
 
+  // Won and Lost columns show the last 6 months only, so their count, total and cards agree with
+  // their "Last 6 months" label. The search box then filters every column the same way.
   const since = sixMonthsStart(parseDate(toIsoDate(new Date())));
-  const closedValues = {
-    won: totals(board.won.filter((d) => d.close_date && d.close_date >= since)).value,
-    lost: totals(board.lost.filter((d) => d.close_date && d.close_date >= since)).value,
-  };
-
   const needle = search.trim().toLowerCase();
   const shown = useMemo(() => {
-    if (!needle) return board;
+    const recent = (d: Deal) => isOpen(d.stage) || (!!d.close_date && d.close_date >= since);
     const match = (d: Deal) =>
-      [d.name, d.organization_name, d.contact_name].some((t) => t?.toLowerCase().includes(needle));
-    return Object.fromEntries(STAGE_KEYS.map((s) => [s, board[s].filter(match)])) as typeof board;
-  }, [board, needle]);
+      !needle || [d.name, d.organization_name, d.contact_name].some((t) => t?.toLowerCase().includes(needle));
+    return Object.fromEntries(STAGE_KEYS.map((s) => [s, board[s].filter((d) => recent(d) && match(d))])) as typeof board;
+  }, [board, needle, since]);
 
   return (
     <>
@@ -73,7 +70,7 @@ export function PipelinePage() {
       <main className="main flat">
         <LoadState isPending={query.isPending} error={query.error}>
           {() => (
-            <Board board={shown} closedValues={closedValues} drag={drag} onAdd={setAddingAt}
+            <Board board={shown} drag={drag} onAdd={setAddingAt}
               onOpen={(d) => navigate(`/deals/${d.id}`)} />
           )}
         </LoadState>

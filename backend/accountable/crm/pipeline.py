@@ -50,15 +50,16 @@ def stage_rules(current: dict[str, Any], changes: dict[str, Any]) -> dict[str, A
     """Work out the full set of column changes for an edit that may change the stage.
 
     `current` is the deal as stored; `changes` holds only the fields being saved.
-    A probability counts as typed when it's in the changes and differs from the stored one
-    (Decision 6). Returns the changes with probability and close date settled.
+    A probability counts as typed when the save includes one, even if it equals the stored one
+    (Decision 6): the deal form only sends it when the user typed it. Returns the changes with
+    probability and close date settled.
     """
     result = dict(changes)
     new_stage = changes.get("stage", current["stage"])
     if new_stage == current["stage"]:
         result.pop("stage", None)
         return result
-    typed = "probability" in changes and changes["probability"] != current["probability"]
+    typed = changes.get("probability") is not None
     if not typed:
         result["probability"] = USUAL_PROBABILITY[new_stage]
     close = changes["close_date"] if "close_date" in changes else current["close_date"]

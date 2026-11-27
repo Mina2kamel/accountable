@@ -29,7 +29,8 @@ export interface DealInput {
   name: string;
   stage: Stage;
   value: number;
-  probability: number | null;
+  /** Leave out to use the stage's usual probability (Decision 6). */
+  probability?: number | null;
   close_date: string | null;
   organization_id: number | null;
   contact_id: number | null;
