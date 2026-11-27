@@ -4,7 +4,9 @@ import { monthLabel } from "../../shared/lib/dates";
 import { COLORS } from "../../shared/lib/stages";
 import type { Dashboard } from "./api";
 
-const AXIS = { fontSize: 11.5, fill: "rgba(7, 59, 76, 0.55)", fontFamily: "var(--font-mono)" };
+// As in the mockup: money on the y axis in mono, month names in the sans face.
+const AXIS = { fontSize: 11, fill: "rgba(7, 59, 76, 0.6)", fontFamily: "var(--font-mono)" };
+const MONTH_AXIS = { fontSize: 12, fill: "rgba(7, 59, 76, 0.7)", fontFamily: "var(--font-sans)" };
 
 /** Deals won and lost per month for the last 6 months (H3). */
 export function WonLostChart({ months }: { months: Dashboard["months"] }) {
@@ -14,7 +16,7 @@ export function WonLostChart({ months }: { months: Dashboard["months"] }) {
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 340, height: 200 }}>
         <BarChart data={data} margin={{ top: 8, right: 4, left: -24, bottom: 0 }} barGap={3}>
           <CartesianGrid vertical={false} stroke="#E6ECEE" />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS} dy={4} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={MONTH_AXIS} dy={4} />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} />
           <Tooltip cursor={{ fill: "rgba(7,59,76,0.04)" }}
             contentStyle={{ borderRadius: 10, border: 0, boxShadow: "0 8px 24px rgba(7,59,76,.15)" }} />

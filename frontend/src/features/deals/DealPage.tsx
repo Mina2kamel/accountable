@@ -1,4 +1,4 @@
-import { CircleDollarSign, Pencil, Trash2 } from "lucide-react";
+import { DollarSign, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -44,7 +44,7 @@ export function DealPage() {
         <div className="record-head">
           <div>
             <p className="kicker">
-              <CircleDollarSign size={14} /> <Link to="/deals">Deals</Link>
+              <DollarSign size={14} /> <Link to="/deals">Deals</Link>
             </p>
             <h1>{deal?.name ?? " "}</h1>
             {deal && (

@@ -1,13 +1,25 @@
 import { useIsMutating } from "@tanstack/react-query";
-import { Building2, Check, CircleDollarSign, Columns3, LayoutGrid, LoaderCircle, Users } from "lucide-react";
+import { Building2, Check, DollarSign, LayoutDashboard, LoaderCircle, Users, type LucideProps } from "lucide-react";
 import { Link, NavLink } from "react-router";
 
+/** The pipeline icon from the chosen mockup: three columns of falling height. */
+function PipelineIcon({ size = 24, strokeWidth = 2, ...rest }: LucideProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
+      strokeLinecap="round" strokeLinejoin="round" {...rest}>
+      <rect x="3" y="3" width="5" height="18" rx="1.5" />
+      <rect x="10" y="3" width="5" height="12" rx="1.5" />
+      <rect x="17" y="3" width="4" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
 const LINKS = [
-  { to: "/", label: "Dashboard", icon: LayoutGrid, end: true },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/organizations", label: "Organizations", icon: Building2 },
   { to: "/contacts", label: "Contacts", icon: Users },
-  { to: "/deals", label: "Deals", icon: CircleDollarSign },
-  { to: "/pipeline", label: "Pipeline", icon: Columns3 },
+  { to: "/deals", label: "Deals", icon: DollarSign },
+  { to: "/pipeline", label: "Pipeline", icon: PipelineIcon },
 ];
 
 export function TopBar() {

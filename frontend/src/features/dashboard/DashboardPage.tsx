@@ -59,7 +59,7 @@ export function DashboardPage() {
             <>
               <section className="grid g-8-4">
                 <Panel title={<div><h2>Revenue won</h2><p className="muted">USD per month, last 6 months</p></div>}
-                  label="Revenue won">
+                  label="Revenue won" className="panel-fill">
                   <RevenueChart months={data.months} />
                   <MonthStrip months={data.months} />
                 </Panel>

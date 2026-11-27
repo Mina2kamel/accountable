@@ -5,15 +5,17 @@ import { formatMoney, shortMoney } from "../../shared/lib/money";
 import { COLORS } from "../../shared/lib/stages";
 import type { Dashboard } from "./api";
 
-const AXIS = { fontSize: 11.5, fill: "rgba(7, 59, 76, 0.55)", fontFamily: "var(--font-mono)" };
+// As in the mockup: money on the y axis in mono, month names in the sans face.
+const AXIS = { fontSize: 11, fill: "rgba(7, 59, 76, 0.6)", fontFamily: "var(--font-mono)" };
+const MONTH_AXIS = { fontSize: 12, fill: "rgba(7, 59, 76, 0.7)", fontFamily: "var(--font-sans)" };
 
 /** Revenue won per month for the last 6 months, this month included (H2). */
 export function RevenueChart({ months }: { months: Dashboard["months"] }) {
   const data = months.map((m) => ({ ...m, label: monthLabel(m.month) }));
   const lastIndex = data.length - 1;
   return (
-    <div className="chart-box" style={{ height: 300 }} data-testid="revenue-chart">
-      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 300 }}>
+    <div className="chart-box chart-grow" data-testid="revenue-chart">
+      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 760, height: 335 }}>
         <AreaChart data={data} margin={{ top: 24, right: 28, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
@@ -22,9 +24,8 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="#E6ECEE" />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS} dy={6} />
-          <YAxis tickFormatter={(v: number) => shortMoney(v)} tickLine={false} axisLine={false} tick={AXIS} width={56}
-            label={{ value: "USD", angle: -90, position: "insideLeft", style: { ...AXIS, textAnchor: "middle" } }} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={MONTH_AXIS} dy={6} />
+          <YAxis tickFormatter={(v: number) => shortMoney(v)} tickLine={false} axisLine={false} tick={AXIS} width={48} />
           <Tooltip formatter={(v) => [formatMoney(Number(v)), "Revenue won"]} labelStyle={{ fontWeight: 600 }}
             contentStyle={{ borderRadius: 10, border: 0, boxShadow: "0 8px 24px rgba(7,59,76,.15)" }} />
           <Area type="monotone" dataKey="revenue" stroke={COLORS.green} strokeWidth={2.5} fill="url(#revenueFill)"
