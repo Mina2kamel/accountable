@@ -13,6 +13,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work. When a change alters what the product does, update `docs/spec.md` in the same branch so it still describes the product as it stands
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Checks
 
 - `npm run check` runs every check: formatting, lint, complexity, types, secrets, and `npm test` with coverage. It fails if any of them fails, and ends with a summary.
