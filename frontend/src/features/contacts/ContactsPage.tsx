@@ -16,32 +16,67 @@ import { contactImpact, useContacts, useDeleteContact, type Contact } from "./ap
 const COLUMNS: Column<Contact>[] = [
   { id: "name", header: "Name", value: (c) => c.name },
   {
-    id: "organization", header: "Organization", value: (c) => c.organization_name,
-    cell: (c) => c.organization_id ? (
-      <Link className="link" to={`/organizations/${c.organization_id}`} onClick={(e) => e.stopPropagation()}>
-        {c.organization_name}
-      </Link>
-    ) : null,
+    id: "organization",
+    header: "Organization",
+    value: (c) => c.organization_name,
+    cell: (c) =>
+      c.organization_id ? (
+        <Link
+          className="link"
+          to={`/organizations/${c.organization_id}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {c.organization_name}
+        </Link>
+      ) : null,
   },
   { id: "job_title", header: "Job title", value: (c) => c.job_title },
   { id: "email", header: "Email", value: (c) => c.email },
-  { id: "phone", header: "Phone", value: (c) => c.phone, cell: (c) => <span className="mono">{c.phone}</span> },
-  { id: "status", header: "Status", value: (c) => STATUSES.findIndex((s) => s.key === c.status), kind: "number",
-    search: false, cell: (c) => <StatusBadge status={c.status} /> },
+  {
+    id: "phone",
+    header: "Phone",
+    value: (c) => c.phone,
+    cell: (c) => <span className="mono">{c.phone}</span>,
+  },
+  {
+    id: "status",
+    header: "Status",
+    value: (c) => STATUSES.findIndex((s) => s.key === c.status),
+    kind: "number",
+    search: false,
+    cell: (c) => <StatusBadge status={c.status} />,
+  },
 ];
 
 type Filter = "all" | Status;
 
 /** All, Lead, Qualified, Customer, each with a count (C2). */
-function StatusFilter({ contacts, value, onChange }: { contacts: Contact[]; value: Filter; onChange: (f: Filter) => void }) {
+function StatusFilter({
+  contacts,
+  value,
+  onChange,
+}: {
+  contacts: Contact[];
+  value: Filter;
+  onChange: (f: Filter) => void;
+}) {
   const options: { key: Filter; name: string; count: number }[] = [
     { key: "all", name: "All", count: contacts.length },
-    ...STATUSES.map((s) => ({ key: s.key, name: s.name, count: contacts.filter((c) => c.status === s.key).length })),
+    ...STATUSES.map((s) => ({
+      key: s.key,
+      name: s.name,
+      count: contacts.filter((c) => c.status === s.key).length,
+    })),
   ];
   return (
     <div className="tabs" role="group" aria-label="Filter by status">
       {options.map((o) => (
-        <button key={o.key} type="button" aria-pressed={value === o.key} onClick={() => onChange(o.key)}>
+        <button
+          key={o.key}
+          type="button"
+          aria-pressed={value === o.key}
+          onClick={() => onChange(o.key)}
+        >
           {o.name} <span className="count">{o.count}</span>
         </button>
       ))}
@@ -59,7 +94,10 @@ export function ContactsPage() {
   const [editing, setEditing] = useState<Contact | undefined>();
   const [deleting, setDeleting] = useState<Contact | undefined>();
   const all = useMemo(() => query.data ?? [], [query.data]);
-  const rows = useMemo(() => (filter === "all" ? all : all.filter((c) => c.status === filter)), [all, filter]);
+  const rows = useMemo(
+    () => (filter === "all" ? all : all.filter((c) => c.status === filter)),
+    [all, filter],
+  );
 
   const setFilter = (f: Filter) => setParams(f === "all" ? {} : { status: f }, { replace: true });
   const leads = all.filter((c) => c.status === "lead").length;
@@ -68,7 +106,10 @@ export function ContactsPage() {
   return (
     <>
       <PageBand>
-        <BandTitle title="Contacts" sub={query.data && `${all.length} contacts · ${leads} leads · ${customers} customers`} />
+        <BandTitle
+          title="Contacts"
+          sub={query.data && `${all.length} contacts · ${leads} leads · ${customers} customers`}
+        />
       </PageBand>
       <main className="main">
         <Panel>
@@ -91,20 +132,31 @@ export function ContactsPage() {
                     </button>
                   </>
                 }
-                empty={all.length === 0 ? (
-                  <EmptyState message="No contacts yet." action={
-                    <button type="button" className="btn" onClick={() => setAdding(true)}>Add a contact</button>
-                  } />
-                ) : (
-                  <EmptyState message="No contacts with this status." />
-                )}
+                empty={
+                  all.length === 0 ? (
+                    <EmptyState
+                      message="No contacts yet."
+                      action={
+                        <button type="button" className="btn" onClick={() => setAdding(true)}>
+                          Add a contact
+                        </button>
+                      }
+                    />
+                  ) : (
+                    <EmptyState message="No contacts with this status." />
+                  )
+                }
               />
             )}
           </LoadState>
         </Panel>
       </main>
       <ContactForm open={adding} onOpenChange={setAdding} />
-      <ContactForm open={!!editing} onOpenChange={(o) => !o && setEditing(undefined)} contact={editing} />
+      <ContactForm
+        open={!!editing}
+        onOpenChange={(o) => !o && setEditing(undefined)}
+        contact={editing}
+      />
       <DeleteRecord
         target={deleting}
         onClose={() => setDeleting(undefined)}

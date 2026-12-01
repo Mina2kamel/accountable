@@ -14,9 +14,18 @@ def test_delete_impact_counts(client, make):
     make.activity("Email", kind="email", deal_id=deal["id"])
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"})
 
-    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {"contacts": 2, "deals": 2}
-    assert client.get(f"/api/contacts/{ada['id']}/delete-impact").json() == {"deals": 1, "activities": 1}
-    assert client.get(f"/api/deals/{deal['id']}/delete-impact").json() == {"activities": 2, "stage_changes": 1}
+    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {
+        "contacts": 2,
+        "deals": 2,
+    }
+    assert client.get(f"/api/contacts/{ada['id']}/delete-impact").json() == {
+        "deals": 1,
+        "activities": 1,
+    }
+    assert client.get(f"/api/deals/{deal['id']}/delete-impact").json() == {
+        "activities": 2,
+        "stage_changes": 1,
+    }
     assert client.get("/api/deals/999/delete-impact").status_code == 404
 
 

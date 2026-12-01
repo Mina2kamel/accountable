@@ -1,0 +1,17 @@
+# Prettier formats the frontend, the end-to-end tests and the tool configs.
+# The docs, course material and generated files are left alone.
+*.md
+docs/
+course/
+community_contributions/
+assets/
+backend/
+coverage/
+frontend/coverage/
+frontend/dist/
+test-results/
+playwright-report/
+package-lock.json
+uv.lock
+.claude/
+.mcp.json

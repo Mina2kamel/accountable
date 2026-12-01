@@ -21,27 +21,64 @@ const stop = (e: MouseEvent) => e.stopPropagation();
 const COLUMNS: Column<Deal>[] = [
   { id: "name", header: "Name", value: (d) => d.name },
   {
-    id: "organization", header: "Organization", value: (d) => d.organization_name,
-    cell: (d) => d.organization_id ? (
-      <Link className="link" to={`/organizations/${d.organization_id}`} onClick={stop}>{d.organization_name}</Link>
-    ) : null,
+    id: "organization",
+    header: "Organization",
+    value: (d) => d.organization_name,
+    cell: (d) =>
+      d.organization_id ? (
+        <Link className="link" to={`/organizations/${d.organization_id}`} onClick={stop}>
+          {d.organization_name}
+        </Link>
+      ) : null,
   },
   {
-    id: "contact", header: "Main contact", value: (d) => d.contact_name,
-    cell: (d) => d.contact_id ? (
-      <Link className="link" to={`/contacts/${d.contact_id}`} onClick={stop}>{d.contact_name}</Link>
-    ) : null,
+    id: "contact",
+    header: "Main contact",
+    value: (d) => d.contact_name,
+    cell: (d) =>
+      d.contact_id ? (
+        <Link className="link" to={`/contacts/${d.contact_id}`} onClick={stop}>
+          {d.contact_name}
+        </Link>
+      ) : null,
   },
-  { id: "stage", header: "Stage", kind: "number", search: false, value: (d) => STAGE_KEYS.indexOf(d.stage),
-    cell: (d) => <StageBadge stage={d.stage} /> },
-  { id: "value", header: "Value", kind: "number", align: "right", value: (d) => d.value,
-    cell: (d) => <Money value={d.value} /> },
-  { id: "probability", header: "Probability", kind: "number", align: "right", value: (d) => d.probability,
-    cell: (d) => <span className="mono">{d.probability}%</span> },
-  { id: "expected", header: "Expected revenue", kind: "number", align: "right", value: (d) => d.expected_revenue,
-    cell: (d) => <Money value={d.expected_revenue} /> },
   {
-    id: "close_date", header: "Close date", kind: "date", value: (d) => d.close_date,
+    id: "stage",
+    header: "Stage",
+    kind: "number",
+    search: false,
+    value: (d) => STAGE_KEYS.indexOf(d.stage),
+    cell: (d) => <StageBadge stage={d.stage} />,
+  },
+  {
+    id: "value",
+    header: "Value",
+    kind: "number",
+    align: "right",
+    value: (d) => d.value,
+    cell: (d) => <Money value={d.value} />,
+  },
+  {
+    id: "probability",
+    header: "Probability",
+    kind: "number",
+    align: "right",
+    value: (d) => d.probability,
+    cell: (d) => <span className="mono">{d.probability}%</span>,
+  },
+  {
+    id: "expected",
+    header: "Expected revenue",
+    kind: "number",
+    align: "right",
+    value: (d) => d.expected_revenue,
+    cell: (d) => <Money value={d.expected_revenue} />,
+  },
+  {
+    id: "close_date",
+    header: "Close date",
+    kind: "date",
+    value: (d) => d.close_date,
     cell: (d) => (
       <span className="date-cell">
         <span className={`mono ${d.late ? "raspberry-ink" : ""}`}>{formatDate(d.close_date)}</span>
@@ -68,7 +105,9 @@ export function DealsPage() {
       <PageBand>
         <BandTitle
           title="Deals"
-          sub={query.data && `${open.length} open deals worth ${formatMoney(openValue)} · ${late} late`}
+          sub={
+            query.data && `${open.length} open deals worth ${formatMoney(openValue)} · ${late} late`
+          }
         />
       </PageBand>
       <main className="main">
@@ -89,9 +128,16 @@ export function DealsPage() {
                     <Plus size={16} /> New deal
                   </button>
                 }
-                empty={<EmptyState message="No deals yet." action={
-                  <button type="button" className="btn" onClick={() => setAdding(true)}>Add a deal</button>
-                } />}
+                empty={
+                  <EmptyState
+                    message="No deals yet."
+                    action={
+                      <button type="button" className="btn" onClick={() => setAdding(true)}>
+                        Add a deal
+                      </button>
+                    }
+                  />
+                }
               />
             )}
           </LoadState>

@@ -65,7 +65,8 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
   const [globalFilter, setGlobalFilter] = useState("");
 
   const searchable = useMemo(
-    () => new Set(columns.filter((c) => c.search ?? (c.kind ?? "text") === "text").map((c) => c.id)),
+    () =>
+      new Set(columns.filter((c) => c.search ?? (c.kind ?? "text") === "text").map((c) => c.id)),
     [columns],
   );
 
@@ -103,7 +104,11 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
   return (
     <div>
       <div className="table-tools">
-        <SearchBox value={globalFilter} onChange={setGlobalFilter} placeholder={props.searchPlaceholder} />
+        <SearchBox
+          value={globalFilter}
+          onChange={setGlobalFilter}
+          placeholder={props.searchPlaceholder}
+        />
         <div className="spacer" />
         {props.tools}
       </div>
@@ -117,12 +122,19 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
                 {group.headers.map((header) => {
                   const col = byId[header.column.id];
                   const sorted = header.column.getIsSorted();
-                  const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
+                  const Icon =
+                    sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
                   return (
                     <th
                       key={header.id}
                       className={col.align === "right" ? "num" : undefined}
-                      aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
+                      aria-sort={
+                        sorted === "asc"
+                          ? "ascending"
+                          : sorted === "desc"
+                            ? "descending"
+                            : undefined
+                      }
                     >
                       <button type="button" onClick={header.column.getToggleSortingHandler()}>
                         {col.header}
@@ -147,12 +159,22 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
                 ))}
                 <td className="actions" onClick={(e) => e.stopPropagation()}>
                   <span className="row-actions">
-                    <button type="button" className="icon-btn" aria-label={`Edit ${noun}`} title="Edit"
-                      onClick={() => onEdit(row.original)}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`Edit ${noun}`}
+                      title="Edit"
+                      onClick={() => onEdit(row.original)}
+                    >
                       <Pencil size={15} />
                     </button>
-                    <button type="button" className="icon-btn danger" aria-label={`Delete ${noun}`} title="Delete"
-                      onClick={() => onDelete(row.original)}>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      aria-label={`Delete ${noun}`}
+                      title="Delete"
+                      onClick={() => onDelete(row.original)}
+                    >
                       <Trash2 size={15} />
                     </button>
                   </span>

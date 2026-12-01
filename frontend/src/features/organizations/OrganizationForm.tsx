@@ -6,7 +6,12 @@ import { z } from "zod";
 
 import { blankToNull, showSaveError } from "../../shared/lib/forms";
 import { Field, FormDialog } from "../../shared/ui/FormDialog";
-import { useCreateOrganization, useUpdateOrganization, type Organization, type OrganizationDetail } from "./api";
+import {
+  useCreateOrganization,
+  useUpdateOrganization,
+  type Organization,
+  type OrganizationDetail,
+} from "./api";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Enter the organization's name"),
@@ -25,13 +30,29 @@ interface OrganizationFormProps {
 }
 
 function initial(o?: OrganizationFormProps["organization"]): Values {
-  return { name: o?.name ?? "", industry: o?.industry ?? "", website: o?.website ?? "", notes: o?.notes ?? "" };
+  return {
+    name: o?.name ?? "",
+    industry: o?.industry ?? "",
+    website: o?.website ?? "",
+    notes: o?.notes ?? "",
+  };
 }
 
-export function OrganizationForm({ open, onOpenChange, organization, onSaved }: OrganizationFormProps) {
+export function OrganizationForm({
+  open,
+  onOpenChange,
+  organization,
+  onSaved,
+}: OrganizationFormProps) {
   const create = useCreateOrganization();
   const update = useUpdateOrganization();
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: initial(organization),
   });
@@ -61,10 +82,15 @@ export function OrganizationForm({ open, onOpenChange, organization, onSaved }: 
   });
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={organization ? "Edit organization" : "New organization"}
-      onSubmit={submit} saving={create.isPending || update.isPending}>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={organization ? "Edit organization" : "New organization"}
+      onSubmit={submit}
+      saving={create.isPending || update.isPending}
+    >
       <Field label="Name" htmlFor="org-name" required error={errors.name?.message}>
-        <input id="org-name" autoFocus aria-invalid={!!errors.name} {...register("name")} />
+        <input id="org-name" aria-invalid={!!errors.name} {...register("name")} />
       </Field>
       <div className="field-row">
         <Field label="Industry" htmlFor="org-industry">

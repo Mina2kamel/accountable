@@ -1,6 +1,6 @@
 """Local "today" and "now" in one place, so tests can fix the date."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 _fixed: datetime | None = None
 
@@ -24,4 +24,4 @@ def utcnow() -> datetime:
     """UTC time for created_at and updated_at. With a fixed clock, local time stands in for UTC."""
     if _fixed is not None:
         return _fixed.replace(microsecond=0)
-    return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+    return datetime.now(UTC).replace(tzinfo=None, microsecond=0)

@@ -23,13 +23,20 @@ interface FollowUpsProps {
 /** Every follow-up not done: overdue first in Raspberry, then upcoming, soonest first (H6). */
 export function FollowUps({ items, onDone }: FollowUpsProps) {
   const sorted = [...items].sort((a, b) => a.days - b.days || a.id - b.id);
-  if (sorted.length === 0) return <p className="muted">Nothing to follow up. Follow-ups you add to activities show here.</p>;
+  if (sorted.length === 0)
+    return (
+      <p className="muted">Nothing to follow up. Follow-ups you add to activities show here.</p>
+    );
   return (
     <ul className="fu-list" aria-label="Follow-ups" style={{ listStyle: "none" }}>
       {sorted.map((item) => {
         const tile = calendarTile(item.follow_up_date);
         return (
-          <li key={item.id} className={`fu ${item.overdue ? "over" : ""}`} data-overdue={item.overdue}>
+          <li
+            key={item.id}
+            className={`fu ${item.overdue ? "over" : ""}`}
+            data-overdue={item.overdue}
+          >
             <div className="cal" aria-hidden>
               <b>{tile.day}</b>
               <span>{tile.month}</span>
@@ -41,8 +48,14 @@ export function FollowUps({ items, onDone }: FollowUpsProps) {
                 <span className={item.overdue ? "over-t" : undefined}>{dueLabel(item.days)}</span>
               </p>
             </div>
-            <button type="button" role="checkbox" aria-checked={false} className="check"
-              aria-label={`Mark "${item.description}" done`} onClick={() => onDone(item)} />
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={false}
+              className="check"
+              aria-label={`Mark "${item.description}" done`}
+              onClick={() => onDone(item)}
+            />
           </li>
         );
       })}

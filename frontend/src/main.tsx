@@ -32,7 +32,10 @@ createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <App />
       </BrowserRouter>
-      <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: "var(--font-sans)" } }} />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{ style: { fontFamily: "var(--font-sans)" } }}
+      />
     </QueryClientProvider>
   </StrictMode>,
 );

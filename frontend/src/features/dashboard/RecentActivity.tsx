@@ -11,14 +11,22 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
     <ul className="feed" aria-label="Recent activity">
       {entries.map((e) => (
         <li key={e.id} data-kind={e.kind}>
-          <span className="pip" style={{ background: KIND_COLORS[e.kind] }} title={KIND_NAMES[e.kind]} />
+          <span
+            className="pip"
+            style={{ background: KIND_COLORS[e.kind] }}
+            title={KIND_NAMES[e.kind]}
+          />
           <div>
             <p>{e.description}</p>
             <p className="meta">
               {e.contact_id ? (
-                <Link className="link" to={`/contacts/${e.contact_id}`}>{e.contact_name}</Link>
+                <Link className="link" to={`/contacts/${e.contact_id}`}>
+                  {e.contact_name}
+                </Link>
               ) : e.deal_id ? (
-                <Link className="link" to={`/deals/${e.deal_id}`}>{e.deal_name}</Link>
+                <Link className="link" to={`/deals/${e.deal_id}`}>
+                  {e.deal_name}
+                </Link>
               ) : (
                 <span className="unlinked">No longer linked</span>
               )}{" "}

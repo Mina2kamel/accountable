@@ -38,29 +38,39 @@ const keyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
   if (!held) return undefined;
   const middleX = held.left + held.width / 2;
   const middleY = held.top + held.height / 2;
-  const rects = (columns: boolean) => droppableContainers
-    .getEnabled()
-    .filter((c) => isColumn(c.id) === columns && c.id !== active?.id)
-    .map((c) => c.node.current?.getBoundingClientRect())
-    .filter((r): r is DOMRect => !!r);
+  const rects = (columns: boolean) =>
+    droppableContainers
+      .getEnabled()
+      .filter((c) => isColumn(c.id) === columns && c.id !== active?.id)
+      .map((c) => c.node.current?.getBoundingClientRect())
+      .filter((r): r is DOMRect => !!r);
 
   let target: { left: number; top: number } | undefined;
   if (event.code === "ArrowRight" || event.code === "ArrowLeft") {
     const columns = rects(true).sort((p, q) => p.left - q.left);
-    const next = event.code === "ArrowRight"
-      ? columns.find((r) => r.left > middleX)
-      : [...columns].reverse().find((r) => r.right < middleX);
+    const next =
+      event.code === "ArrowRight"
+        ? columns.find((r) => r.left > middleX)
+        : [...columns].reverse().find((r) => r.right < middleX);
     if (next) target = { left: next.left + (next.width - held.width) / 2, top: next.top + 2 };
   } else {
     const sameColumn = rects(false).filter((r) => r.left <= middleX && r.right >= middleX);
-    const next = event.code === "ArrowUp"
-      ? sameColumn.filter((r) => r.top + r.height / 2 < middleY - 4).sort((p, q) => q.top - p.top)[0]
-      : sameColumn.filter((r) => r.top + r.height / 2 > middleY + 4).sort((p, q) => p.top - q.top)[0];
+    const next =
+      event.code === "ArrowUp"
+        ? sameColumn
+            .filter((r) => r.top + r.height / 2 < middleY - 4)
+            .sort((p, q) => q.top - p.top)[0]
+        : sameColumn
+            .filter((r) => r.top + r.height / 2 > middleY + 4)
+            .sort((p, q) => p.top - q.top)[0];
     if (next) target = { left: held.left, top: next.top };
   }
   if (!target) return undefined;
   // Move by the distance from where the card is to where it should go.
-  return { x: args.currentCoordinates.x + (target.left - held.left), y: args.currentCoordinates.y + (target.top - held.top) };
+  return {
+    x: args.currentCoordinates.x + (target.left - held.left),
+    y: args.currentCoordinates.y + (target.top - held.top),
+  };
 };
 
 /** The drag state: while a card is held, its column and place are tracked here; when it's dropped,
@@ -139,8 +149,14 @@ export function useBoardDrag(deals: Deal[]) {
   };
 
   const active = activeId === null ? undefined : deals.find((d) => d.id === activeId);
-  const activeStage = activeId === null ? undefined : STAGE_KEYS.find((s) => columns[s].includes(activeId));
-  return { columns, active, activeStage, handlers: { onDragStart, onDragOver, onDragEnd, onDragCancel } };
+  const activeStage =
+    activeId === null ? undefined : STAGE_KEYS.find((s) => columns[s].includes(activeId));
+  return {
+    columns,
+    active,
+    activeStage,
+    handlers: { onDragStart, onDragOver, onDragEnd, onDragCancel },
+  };
 }
 
 interface BoardProps {
@@ -153,10 +169,16 @@ interface BoardProps {
 export function Board({ board, drag, onAdd, onOpen }: BoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }),
+    // Space picks a card up and drops it; Enter is left free to open the card.
+    useSensor(KeyboardSensor, {
+      coordinateGetter: keyboardCoordinates,
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Tab"] },
+    }),
   );
-  const nameOf = (id: UniqueIdentifier) => board[drag.activeStage ?? "new"]?.find((d) => `deal-${d.id}` === id)?.name
-    ?? drag.active?.name ?? "the deal";
+  const nameOf = (id: UniqueIdentifier) =>
+    board[drag.activeStage ?? "new"]?.find((d) => `deal-${d.id}` === id)?.name ??
+    drag.active?.name ??
+    "the deal";
   const where = (id: UniqueIdentifier | undefined) => {
     if (id === undefined) return "";
     const stage = drag.activeStage;
@@ -165,13 +187,18 @@ export function Board({ board, drag, onAdd, onOpen }: BoardProps) {
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
     onDragOver: ({ active, over }) => (over ? `${nameOf(active.id)} is now${where(over.id)}.` : ""),
-    onDragEnd: ({ active, over }) => (over ? `Dropped ${nameOf(active.id)}${where(over.id)}.` : "Move cancelled."),
+    onDragEnd: ({ active, over }) =>
+      over ? `Dropped ${nameOf(active.id)}${where(over.id)}.` : "Move cancelled.",
     onDragCancel: ({ active }) => `Moving ${nameOf(active.id)} was cancelled.`,
   };
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCorners} accessibility={{ announcements }}
-      {...drag.handlers}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      accessibility={{ announcements }}
+      {...drag.handlers}
+    >
       <div className="board" aria-label="Pipeline board">
         {STAGE_KEYS.map((stage) => (
           <Column
@@ -187,7 +214,13 @@ export function Board({ board, drag, onAdd, onOpen }: BoardProps) {
       <DragOverlay dropAnimation={null}>
         {drag.active ? (
           <article className={`card lift ${drag.active.late ? "is-late" : ""}`}>
-            <CardBody deal={board[drag.activeStage ?? drag.active.stage]?.find((d) => d.id === drag.active!.id) ?? drag.active} />
+            <CardBody
+              deal={
+                board[drag.activeStage ?? drag.active.stage]?.find(
+                  (d) => d.id === drag.active!.id,
+                ) ?? drag.active
+              }
+            />
           </article>
         ) : null}
       </DragOverlay>

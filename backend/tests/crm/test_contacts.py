@@ -1,6 +1,8 @@
 def test_create_and_read_with_organization_deals_and_timeline(client, make):
     org = make.org("Acme Ltd")
-    person = make.contact("Ada Lane", email="ada@acme.com", job_title="Buyer", phone="123", organization_id=org["id"])
+    person = make.contact(
+        "Ada Lane", email="ada@acme.com", job_title="Buyer", phone="123", organization_id=org["id"]
+    )
     deal = make.deal("Shop fit-out", contact_id=person["id"])
     make.activity("Intro call", contact_id=person["id"])
 
@@ -35,7 +37,12 @@ def test_name_is_required(client):
 
 def test_update(client, make):
     person = make.contact("Ada")
-    updated = client.patch(f"/api/contacts/{person['id']}", json={"status": "qualified", "phone": "555"}).json()
+    updated = client.patch(
+        f"/api/contacts/{person['id']}", json={"status": "qualified", "phone": "555"}
+    ).json()
     assert updated["status"] == "qualified"
     assert updated["phone"] == "555"
-    assert client.patch(f"/api/contacts/{person['id']}", json={"organization_id": 999}).status_code == 422
+    assert (
+        client.patch(f"/api/contacts/{person['id']}", json={"organization_id": 999}).status_code
+        == 422
+    )

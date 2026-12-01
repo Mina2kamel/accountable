@@ -1,13 +1,39 @@
 import type { Deal } from "../deals/api";
-import { applyMove, boardDeals, columnsFrom, moveInColumns, openTotals, stageShares, totals } from "./reorder";
+import {
+  applyMove,
+  boardDeals,
+  columnsFrom,
+  moveInColumns,
+  openTotals,
+  stageShares,
+  totals,
+} from "./reorder";
 
 const TODAY = "2026-11-25";
 
-function deal(id: number, stage: Deal["stage"], position: number, value: number, probability: number, extra: Partial<Deal> = {}): Deal {
+function deal(
+  id: number,
+  stage: Deal["stage"],
+  position: number,
+  value: number,
+  probability: number,
+  extra: Partial<Deal> = {},
+): Deal {
   return {
-    id, name: `D${id}`, organization_id: null, organization_name: null, contact_id: null, contact_name: null,
-    stage, value, probability, close_date: null, position,
-    expected_revenue: Math.round((value * probability) / 100), late: false, ...extra,
+    id,
+    name: `D${id}`,
+    organization_id: null,
+    organization_name: null,
+    contact_id: null,
+    contact_name: null,
+    stage,
+    value,
+    probability,
+    close_date: null,
+    position,
+    expected_revenue: Math.round((value * probability) / 100),
+    late: false,
+    ...extra,
   };
 }
 

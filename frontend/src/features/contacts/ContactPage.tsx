@@ -41,7 +41,9 @@ export function ContactPage() {
                   <>
                     <span className="sep">·</span>
                     <span className="fact">
-                      <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                      <Link to={`/organizations/${contact.organization_id}`}>
+                        {contact.organization_name}
+                      </Link>
                     </span>
                   </>
                 )}
@@ -62,51 +64,83 @@ export function ContactPage() {
       </PageBand>
       <main className="main">
         <LoadState isPending={query.isPending} error={query.error}>
-          {() => contact && (
-            <div className="grid g-record">
-              <div className="stack">
-                <Panel title="Details">
-                  <dl className="details">
-                    <dt>Organization</dt>
-                    <dd>
-                      {contact.organization_id ? (
-                        <Link className="link" to={`/organizations/${contact.organization_id}`}>
-                          {contact.organization_name}
-                        </Link>
-                      ) : "No organization"}
-                    </dd>
-                    <dt>Job title</dt>
-                    <dd>{contact.job_title ?? "Not given"}</dd>
-                    <dt>Email</dt>
-                    <dd>{contact.email ? <a className="link" href={`mailto:${contact.email}`}>{contact.email}</a> : "Not given"}</dd>
-                    <dt>Phone</dt>
-                    <dd className="mono">{contact.phone ?? "Not given"}</dd>
-                    <dt>Status</dt>
-                    <dd><StatusBadge status={contact.status} /></dd>
-                  </dl>
-                </Panel>
-                <Panel title="Deals" label="Deals" aside={
-                  <button type="button" className="btn btn-quiet small" onClick={() => setAddingDeal(true)}>
-                    <Plus size={14} /> New deal
-                  </button>
-                }>
-                  {contact.deals.length === 0 ? (
-                    <EmptyState message="Not the main contact on any deal." />
-                  ) : (
-                    <DealList deals={contact.deals} />
-                  )}
-                </Panel>
+          {() =>
+            contact && (
+              <div className="grid g-record">
+                <div className="stack">
+                  <Panel title="Details">
+                    <dl className="details">
+                      <dt>Organization</dt>
+                      <dd>
+                        {contact.organization_id ? (
+                          <Link className="link" to={`/organizations/${contact.organization_id}`}>
+                            {contact.organization_name}
+                          </Link>
+                        ) : (
+                          "No organization"
+                        )}
+                      </dd>
+                      <dt>Job title</dt>
+                      <dd>{contact.job_title ?? "Not given"}</dd>
+                      <dt>Email</dt>
+                      <dd>
+                        {contact.email ? (
+                          <a className="link" href={`mailto:${contact.email}`}>
+                            {contact.email}
+                          </a>
+                        ) : (
+                          "Not given"
+                        )}
+                      </dd>
+                      <dt>Phone</dt>
+                      <dd className="mono">{contact.phone ?? "Not given"}</dd>
+                      <dt>Status</dt>
+                      <dd>
+                        <StatusBadge status={contact.status} />
+                      </dd>
+                    </dl>
+                  </Panel>
+                  <Panel
+                    title="Deals"
+                    label="Deals"
+                    aside={
+                      <button
+                        type="button"
+                        className="btn btn-quiet small"
+                        onClick={() => setAddingDeal(true)}
+                      >
+                        <Plus size={14} /> New deal
+                      </button>
+                    }
+                  >
+                    {contact.deals.length === 0 ? (
+                      <EmptyState message="Not the main contact on any deal." />
+                    ) : (
+                      <DealList deals={contact.deals} />
+                    )}
+                  </Panel>
+                </div>
+                <TimelinePanel
+                  entries={contact.timeline}
+                  target={{ contact_id: contact.id }}
+                  context="contact"
+                />
               </div>
-              <TimelinePanel entries={contact.timeline} target={{ contact_id: contact.id }} context="contact" />
-            </div>
-          )}
+            )
+          }
         </LoadState>
       </main>
       {contact && (
         <>
           <ContactForm open={editing} onOpenChange={setEditing} contact={contact} />
-          <DealForm open={addingDeal} onOpenChange={setAddingDeal}
-            defaults={{ contactId: contact.id, organizationId: contact.organization_id ?? undefined }} />
+          <DealForm
+            open={addingDeal}
+            onOpenChange={setAddingDeal}
+            defaults={{
+              contactId: contact.id,
+              organizationId: contact.organization_id ?? undefined,
+            }}
+          />
           <DeleteRecord
             target={deleting ? contact : undefined}
             onClose={() => setDeleting(false)}

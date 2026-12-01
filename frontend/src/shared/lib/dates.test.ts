@@ -1,4 +1,12 @@
-import { dueLabel, formatDate, formatLongDay, formatWhen, monthLabel, parseDate, toIsoDate } from "./dates";
+import {
+  dueLabel,
+  formatDate,
+  formatLongDay,
+  formatWhen,
+  monthLabel,
+  parseDate,
+  toIsoDate,
+} from "./dates";
 
 const now = new Date(2026, 10, 25, 15, 0); // Wednesday 25 November 2026, 15:00
 

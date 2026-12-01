@@ -2,21 +2,31 @@ import { choose, dialog, expect, get, post, row, search, test, uid } from "./fix
 
 /** Click the status label, as a person would. */
 async function pickStatus(page: import("@playwright/test").Page, status: string) {
-  await dialog(page).locator(".segmented label").filter({ hasText: new RegExp(`^${status}$`) }).click();
+  await dialog(page)
+    .locator(".segmented label")
+    .filter({ hasText: new RegExp(`^${status}$`) })
+    .click();
 }
 
 async function filterCount(page: import("@playwright/test").Page, name: string): Promise<number> {
-  const text = await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: new RegExp(`^${name}`) })
-    .locator(".count").textContent();
+  const text = await page
+    .getByRole("group", { name: "Filter by status" })
+    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .locator(".count")
+    .textContent();
   return Number(text);
 }
 
-test("add a lead, a qualified contact and a customer; filter by status with counts", async ({ page }) => {
+test("add a lead, a qualified contact and a customer; filter by status with counts", async ({
+  page,
+}) => {
   await page.goto("/contacts");
   await expect(page.getByRole("table", { name: "Contacts" })).toBeVisible();
   const before = {
-    All: await filterCount(page, "All"), Lead: await filterCount(page, "Lead"),
-    Qualified: await filterCount(page, "Qualified"), Customer: await filterCount(page, "Customer"),
+    All: await filterCount(page, "All"),
+    Lead: await filterCount(page, "Lead"),
+    Qualified: await filterCount(page, "Qualified"),
+    Customer: await filterCount(page, "Customer"),
   };
   const tag = uid("Filtertest");
   const people = [
@@ -68,9 +78,13 @@ test("search, sort and edit a contact", async ({ page, request }) => {
   await search(page, "Search contacts", "");
   await page.getByRole("button", { name: /^Name/ }).click();
   const names = await page.locator("tbody tr td:first-child").allTextContents();
-  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
+  expect(names).toEqual(
+    [...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })),
+  );
   await page.getByRole("button", { name: /^Name/ }).click();
-  expect(await page.locator("tbody tr td:first-child").allTextContents()).toEqual([...names].reverse());
+  expect(await page.locator("tbody tr td:first-child").allTextContents()).toEqual(
+    [...names].reverse(),
+  );
 });
 
 test("the contact page shows organization, deals and timeline", async ({ page }) => {
@@ -89,12 +103,23 @@ test("the contact page shows organization, deals and timeline", async ({ page })
 
 test("deleting a contact keeps their deals with no main contact", async ({ page, request }) => {
   const person = await post(request, "/contacts", { name: uid("Leaving Lou") });
-  const deal = await post(request, "/deals", { name: uid("Lou's deal"), stage: "new", value: 500, contact_id: person.id });
-  await post(request, "/activities", { kind: "note", description: "A note about Lou", contact_id: person.id });
+  const deal = await post(request, "/deals", {
+    name: uid("Lou's deal"),
+    stage: "new",
+    value: 500,
+    contact_id: person.id,
+  });
+  await post(request, "/activities", {
+    kind: "note",
+    description: "A note about Lou",
+    contact_id: person.id,
+  });
   await page.goto(`/contacts/${person.id}`);
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(dialog(page)).toContainText("Their 1 deal will be kept, with no main contact.");
-  await expect(dialog(page)).toContainText("Their 1 activity will be kept, but won't show on any timeline.");
+  await expect(dialog(page)).toContainText(
+    "Their 1 activity will be kept, but won't show on any timeline.",
+  );
   await dialog(page).getByRole("button", { name: "Delete contact" }).click();
   await expect(page).toHaveURL(/\/contacts$/);
   await search(page, "Search contacts", person.name);

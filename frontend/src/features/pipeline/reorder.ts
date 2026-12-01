@@ -15,15 +15,24 @@ export interface Totals {
 
 /** Deal ids per stage, in board order. */
 export function columnsFrom(deals: Deal[]): Columns {
-  const columns = Object.fromEntries(STAGE_KEYS.map((s) => [s, [] as number[]])) as unknown as Columns;
+  const columns = Object.fromEntries(
+    STAGE_KEYS.map((s) => [s, [] as number[]]),
+  ) as unknown as Columns;
   const sorted = [...deals].sort((a, b) => a.position - b.position || a.id - b.id);
   for (const d of sorted) columns[d.stage].push(d.id);
   return columns;
 }
 
 /** Move a card to `index` in `stage`'s column. Indexes past the end go last. */
-export function moveInColumns(columns: Columns, dealId: number, stage: Stage, index: number): Columns {
-  const next = Object.fromEntries(STAGE_KEYS.map((s) => [s, columns[s].filter((id) => id !== dealId)])) as unknown as Columns;
+export function moveInColumns(
+  columns: Columns,
+  dealId: number,
+  stage: Stage,
+  index: number,
+): Columns {
+  const next = Object.fromEntries(
+    STAGE_KEYS.map((s) => [s, columns[s].filter((id) => id !== dealId)]),
+  ) as unknown as Columns;
   const target = next[stage];
   const at = Math.max(0, Math.min(index, target.length));
   next[stage] = [...target.slice(0, at), dealId, ...target.slice(at)];
@@ -48,7 +57,13 @@ export function withStage(deal: Deal, stage: Stage, today: string = toIsoDate(ne
 }
 
 /** The deals list after a move: stage, probability, expected revenue and positions all updated. */
-export function applyMove(deals: Deal[], dealId: number, stage: Stage, index: number, today?: string): Deal[] {
+export function applyMove(
+  deals: Deal[],
+  dealId: number,
+  stage: Stage,
+  index: number,
+  today?: string,
+): Deal[] {
   const columns = moveInColumns(columnsFrom(deals), dealId, stage, index);
   const position = new Map<number, number>();
   for (const s of STAGE_KEYS) columns[s].forEach((id, i) => position.set(id, i));
@@ -63,7 +78,13 @@ export function applyMove(deals: Deal[], dealId: number, stage: Stage, index: nu
 export function boardDeals(deals: Deal[], columns: Columns, today?: string): Record<Stage, Deal[]> {
   const byId = new Map(deals.map((d) => [d.id, d]));
   return Object.fromEntries(
-    STAGE_KEYS.map((s) => [s, columns[s].map((id) => byId.get(id)).filter(Boolean).map((d) => withStage(d!, s, today))]),
+    STAGE_KEYS.map((s) => [
+      s,
+      columns[s]
+        .map((id) => byId.get(id))
+        .filter(Boolean)
+        .map((d) => withStage(d!, s, today)),
+    ]),
   ) as Record<Stage, Deal[]>;
 }
 
@@ -82,7 +103,9 @@ export function openTotals(board: Record<Stage, Deal[]>): Totals & { late: numbe
 }
 
 /** The stage bar: each open stage's share of open value. */
-export function stageShares(board: Record<Stage, Deal[]>): { stage: Stage; value: number; share: number }[] {
+export function stageShares(
+  board: Record<Stage, Deal[]>,
+): { stage: Stage; value: number; share: number }[] {
   const values = OPEN_STAGES.map((s) => ({ stage: s, value: totals(board[s]).value }));
   const all = values.reduce((t, v) => t + v.value, 0);
   return values.map((v) => ({ ...v, share: all ? Math.round((v.value / all) * 100) : 0 }));

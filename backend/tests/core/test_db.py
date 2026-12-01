@@ -7,14 +7,43 @@ from accountable.core.db import create_tables, make_engine
 
 EXPECTED = {
     "organizations": {"id", "name", "website", "industry", "notes", "created_at", "updated_at"},
-    "contacts": {"id", "name", "email", "phone", "job_title", "organization_id", "status", "created_at", "updated_at"},
+    "contacts": {
+        "id",
+        "name",
+        "email",
+        "phone",
+        "job_title",
+        "organization_id",
+        "status",
+        "created_at",
+        "updated_at",
+    },
     "deals": {
-        "id", "name", "organization_id", "contact_id", "stage", "value", "probability", "close_date", "position",
-        "created_at", "updated_at",
+        "id",
+        "name",
+        "organization_id",
+        "contact_id",
+        "stage",
+        "value",
+        "probability",
+        "close_date",
+        "position",
+        "created_at",
+        "updated_at",
     },
     "activities": {
-        "id", "kind", "contact_id", "deal_id", "description", "from_stage", "to_stage", "occurred_at",
-        "follow_up_date", "follow_up_done", "created_at", "updated_at",
+        "id",
+        "kind",
+        "contact_id",
+        "deal_id",
+        "description",
+        "from_stage",
+        "to_stage",
+        "occurred_at",
+        "follow_up_date",
+        "follow_up_done",
+        "created_at",
+        "updated_at",
     },
 }
 
@@ -27,8 +56,11 @@ def test_tables_match_the_data_model(tmp_path: Path):
     for table, columns in EXPECTED.items():
         assert {c["name"] for c in inspector.get_columns(table)} == columns
 
-    def on_delete(table: str) -> dict[str, str]:
-        return {fk["referred_table"]: fk["options"].get("ondelete") for fk in inspector.get_foreign_keys(table)}
+    def on_delete(table: str) -> dict[str, str | None]:
+        return {
+            fk["referred_table"]: fk["options"].get("ondelete")
+            for fk in inspector.get_foreign_keys(table)
+        }
 
     assert on_delete("contacts") == {"organizations": "SET NULL"}
     assert on_delete("deals") == {"organizations": "SET NULL", "contacts": "SET NULL"}

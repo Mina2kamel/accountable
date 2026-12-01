@@ -10,7 +10,12 @@ import { ConfirmDelete } from "../../shared/ui/ConfirmDelete";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { Panel } from "../../shared/ui/Panel";
 import { ActivityForm } from "./ActivityForm";
-import { useDeleteActivity, useUpdateActivity, type ActivityTarget, type TimelineEntry } from "./api";
+import {
+  useDeleteActivity,
+  useUpdateActivity,
+  type ActivityTarget,
+  type TimelineEntry,
+} from "./api";
 
 const ICONS: Record<Kind, typeof StickyNote> = {
   note: StickyNote,
@@ -28,7 +33,9 @@ const ICON_INK: Record<Kind, string> = {
 
 /** Newest first, by when it happened (A4). The API already sends them in this order. */
 export function sortEntries(entries: TimelineEntry[]): TimelineEntry[] {
-  return [...entries].sort((a, b) => (a.occurred_at < b.occurred_at ? 1 : a.occurred_at > b.occurred_at ? -1 : b.id - a.id));
+  return [...entries].sort((a, b) =>
+    a.occurred_at < b.occurred_at ? 1 : a.occurred_at > b.occurred_at ? -1 : b.id - a.id,
+  );
 }
 
 interface TimelineProps {
@@ -41,7 +48,14 @@ interface TimelineProps {
   today?: Date;
 }
 
-export function Timeline({ entries, context, onEdit, onDelete, onToggleDone, today = new Date() }: TimelineProps) {
+export function Timeline({
+  entries,
+  context,
+  onEdit,
+  onDelete,
+  onToggleDone,
+  today = new Date(),
+}: TimelineProps) {
   return (
     <ol className="timeline" aria-label="Timeline">
       {sortEntries(entries).map((entry) => {
@@ -51,8 +65,11 @@ export function Timeline({ entries, context, onEdit, onDelete, onToggleDone, tod
         const overdue = !!entry.follow_up_date && !entry.follow_up_done && days < 0;
         return (
           <li key={entry.id} className="tl-item" data-kind={entry.kind}>
-            <span className="tl-icon" style={{ background: KIND_COLORS[entry.kind], color: ICON_INK[entry.kind] }}
-              title={KIND_NAMES[entry.kind]}>
+            <span
+              className="tl-icon"
+              style={{ background: KIND_COLORS[entry.kind], color: ICON_INK[entry.kind] }}
+              title={KIND_NAMES[entry.kind]}
+            >
               <Icon size={16} aria-label={KIND_NAMES[entry.kind]} />
             </span>
             <div className="tl-body">
@@ -63,16 +80,28 @@ export function Timeline({ entries, context, onEdit, onDelete, onToggleDone, tod
                   <>
                     <span aria-hidden>·</span>
                     <span>
-                      From deal <Link className="link" to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
+                      From deal{" "}
+                      <Link className="link" to={`/deals/${entry.deal_id}`}>
+                        {entry.deal_name}
+                      </Link>
                     </span>
                   </>
                 )}
               </p>
               {entry.follow_up_date && (
-                <span className={`fu-chip ${overdue ? "over" : ""} ${entry.follow_up_done ? "done" : ""}`}>
-                  <button type="button" role="checkbox" className="check" aria-checked={entry.follow_up_done}
-                    aria-label={entry.follow_up_done ? "Mark follow-up not done" : "Mark follow-up done"}
-                    onClick={() => onToggleDone(entry)}>
+                <span
+                  className={`fu-chip ${overdue ? "over" : ""} ${entry.follow_up_done ? "done" : ""}`}
+                >
+                  <button
+                    type="button"
+                    role="checkbox"
+                    className="check"
+                    aria-checked={entry.follow_up_done}
+                    aria-label={
+                      entry.follow_up_done ? "Mark follow-up not done" : "Mark follow-up done"
+                    }
+                    onClick={() => onToggleDone(entry)}
+                  >
                     {entry.follow_up_done && <Check size={12} strokeWidth={3} />}
                   </button>
                   Follow up {formatDate(entry.follow_up_date)}
@@ -83,11 +112,20 @@ export function Timeline({ entries, context, onEdit, onDelete, onToggleDone, tod
             </div>
             {!isStage && (
               <div className="tl-actions">
-                <button type="button" className="icon-btn" aria-label="Edit activity" onClick={() => onEdit(entry)}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Edit activity"
+                  onClick={() => onEdit(entry)}
+                >
                   <Pencil size={14} />
                 </button>
-                <button type="button" className="icon-btn danger" aria-label="Delete activity"
-                  onClick={() => onDelete(entry)}>
+                <button
+                  type="button"
+                  className="icon-btn danger"
+                  aria-label="Delete activity"
+                  onClick={() => onDelete(entry)}
+                >
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -143,10 +181,21 @@ export function TimelinePanel({ entries, target, context }: TimelinePanelProps) 
       {entries.length === 0 ? (
         <EmptyState message="Nothing logged yet." />
       ) : (
-        <Timeline entries={entries} context={context} onEdit={setEditing} onDelete={setDeleting} onToggleDone={toggle} />
+        <Timeline
+          entries={entries}
+          context={context}
+          onEdit={setEditing}
+          onDelete={setDeleting}
+          onToggleDone={toggle}
+        />
       )}
       <ActivityForm open={logging} onOpenChange={setLogging} target={target} />
-      <ActivityForm open={!!editing} onOpenChange={(o) => !o && setEditing(undefined)} target={target} activity={editing} />
+      <ActivityForm
+        open={!!editing}
+        onOpenChange={(o) => !o && setEditing(undefined)}
+        target={target}
+        activity={editing}
+      />
       <ConfirmDelete
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(undefined)}

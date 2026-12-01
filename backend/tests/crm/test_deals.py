@@ -23,7 +23,10 @@ def test_name_stage_and_value_are_required(client, missing):
 
 @pytest.mark.parametrize("value", [-1, 10.5, "abc"])
 def test_value_is_whole_and_not_negative(client, value):
-    assert client.post("/api/deals", json={"name": "D", "stage": "new", "value": value}).status_code == 422
+    assert (
+        client.post("/api/deals", json={"name": "D", "stage": "new", "value": value}).status_code
+        == 422
+    )
 
 
 @pytest.mark.parametrize("probability", [-1, 101, 50.5])
@@ -45,7 +48,9 @@ def test_new_deal_takes_its_stages_probability_unless_given(make):
 def test_expected_revenue(make):
     assert make.deal(value=27500, probability=25)["expected_revenue"] == 6875
     assert make.deal(value=41000, probability=60)["expected_revenue"] == 24600
-    assert make.deal(value=999, probability=50)["expected_revenue"] == 500  # rounded to whole dollars
+    assert (
+        make.deal(value=999, probability=50)["expected_revenue"] == 500
+    )  # rounded to whole dollars
 
 
 def test_late_flag(make):
@@ -61,8 +66,14 @@ def test_late_flag(make):
 def test_list_carries_names_expected_revenue_and_late(client, make):
     org = make.org("Acme")
     person = make.contact("Ada")
-    make.deal("D1", stage="qualified", value=1000, organization_id=org["id"], contact_id=person["id"],
-              close_date="2026-11-01")
+    make.deal(
+        "D1",
+        stage="qualified",
+        value=1000,
+        organization_id=org["id"],
+        contact_id=person["id"],
+        close_date="2026-11-01",
+    )
     row = client.get("/api/deals").json()[0]
     assert row["organization_name"] == "Acme"
     assert row["contact_name"] == "Ada"
@@ -87,7 +98,9 @@ def test_unknown_links_are_refused(client):
 
 def test_update_plain_fields(client, make):
     deal = make.deal("D", value=100)
-    updated = client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed", "value": 300}).json()
+    updated = client.patch(
+        f"/api/deals/{deal['id']}", json={"name": "Renamed", "value": 300}
+    ).json()
     assert updated["name"] == "Renamed"
     assert updated["value"] == 300
     assert updated["timeline"] == []

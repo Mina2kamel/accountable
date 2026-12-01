@@ -86,58 +86,92 @@ export function OrganizationPage() {
       </PageBand>
       <main className="main">
         <LoadState isPending={query.isPending} error={query.error}>
-          {() => org && (
-            <div className="grid g-record">
-              <Panel title="Details">
-                <dl className="details">
-                  <dt>Industry</dt>
-                  <dd>{org.industry ?? "Not given"}</dd>
-                  <dt>Website</dt>
-                  <dd>{org.website ? <WebsiteLink website={org.website} /> : "Not given"}</dd>
-                </dl>
-                {org.notes && <p className="notes">{org.notes}</p>}
-              </Panel>
-              <div className="stack">
-                <Panel title="Contacts" label="Contacts" aside={
-                  <button type="button" className="btn btn-quiet small" onClick={() => setAddingContact(true)}>
-                    <Plus size={14} /> New contact
-                  </button>
-                }>
-                  {org.contacts.length === 0 ? (
-                    <EmptyState message="No contacts yet." />
-                  ) : (
-                    <ul className="link-list">
-                      {org.contacts.map((c) => (
-                        <li key={c.id}>
-                          <Link to={`/contacts/${c.id}`}>
-                            <span>
-                              <span className="name">{c.name}</span>
-                              <span className="sub" style={{ display: "block" }}>{c.job_title ?? c.email ?? ""}</span>
-                            </span>
-                            <span className="right"><StatusBadge status={c.status} /></span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+          {() =>
+            org && (
+              <div className="grid g-record">
+                <Panel title="Details">
+                  <dl className="details">
+                    <dt>Industry</dt>
+                    <dd>{org.industry ?? "Not given"}</dd>
+                    <dt>Website</dt>
+                    <dd>{org.website ? <WebsiteLink website={org.website} /> : "Not given"}</dd>
+                  </dl>
+                  {org.notes && <p className="notes">{org.notes}</p>}
                 </Panel>
-                <Panel title="Deals" label="Deals" aside={
-                  <button type="button" className="btn btn-quiet small" onClick={() => setAddingDeal(true)}>
-                    <Plus size={14} /> New deal
-                  </button>
-                }>
-                  {org.deals.length === 0 ? <EmptyState message="No deals yet." /> : <DealList deals={org.deals} />}
-                </Panel>
+                <div className="stack">
+                  <Panel
+                    title="Contacts"
+                    label="Contacts"
+                    aside={
+                      <button
+                        type="button"
+                        className="btn btn-quiet small"
+                        onClick={() => setAddingContact(true)}
+                      >
+                        <Plus size={14} /> New contact
+                      </button>
+                    }
+                  >
+                    {org.contacts.length === 0 ? (
+                      <EmptyState message="No contacts yet." />
+                    ) : (
+                      <ul className="link-list">
+                        {org.contacts.map((c) => (
+                          <li key={c.id}>
+                            <Link to={`/contacts/${c.id}`}>
+                              <span>
+                                <span className="name">{c.name}</span>
+                                <span className="sub" style={{ display: "block" }}>
+                                  {c.job_title ?? c.email ?? ""}
+                                </span>
+                              </span>
+                              <span className="right">
+                                <StatusBadge status={c.status} />
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Panel>
+                  <Panel
+                    title="Deals"
+                    label="Deals"
+                    aside={
+                      <button
+                        type="button"
+                        className="btn btn-quiet small"
+                        onClick={() => setAddingDeal(true)}
+                      >
+                        <Plus size={14} /> New deal
+                      </button>
+                    }
+                  >
+                    {org.deals.length === 0 ? (
+                      <EmptyState message="No deals yet." />
+                    ) : (
+                      <DealList deals={org.deals} />
+                    )}
+                  </Panel>
+                </div>
               </div>
-            </div>
-          )}
+            )
+          }
         </LoadState>
       </main>
       {org && (
         <>
           <OrganizationForm open={editing} onOpenChange={setEditing} organization={org} />
-          <ContactForm open={addingContact} onOpenChange={setAddingContact} organizationId={org.id} />
-          <DealForm open={addingDeal} onOpenChange={setAddingDeal} defaults={{ organizationId: org.id }} />
+          <ContactForm
+            open={addingContact}
+            onOpenChange={setAddingContact}
+            organizationId={org.id}
+          />
+          <DealForm
+            open={addingDeal}
+            onOpenChange={setAddingDeal}
+            defaults={{ organizationId: org.id }}
+          />
           <DeleteRecord
             target={deleting ? org : undefined}
             onClose={() => setDeleting(false)}

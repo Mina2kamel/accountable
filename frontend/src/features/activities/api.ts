@@ -31,10 +31,13 @@ export type ActivityTarget = { contact_id: number } | { deal_id: number };
 
 export const useLogActivity = () =>
   useSave(({ target, body }: { target: ActivityTarget; body: ActivityInput }) =>
-    api.post<TimelineEntry>("/activities", { ...body, ...target }));
+    api.post<TimelineEntry>("/activities", { ...body, ...target }),
+  );
 
 export const useUpdateActivity = () =>
-  useSave(({ id, body }: { id: number; body: Partial<ActivityInput> & { follow_up_done?: boolean } }) =>
-    api.patch<TimelineEntry>(`/activities/${id}`, body));
+  useSave(
+    ({ id, body }: { id: number; body: Partial<ActivityInput> & { follow_up_done?: boolean } }) =>
+      api.patch<TimelineEntry>(`/activities/${id}`, body),
+  );
 
 export const useDeleteActivity = () => useSave((id: number) => api.delete(`/activities/${id}`));

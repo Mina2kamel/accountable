@@ -4,8 +4,17 @@ import re
 from datetime import date, datetime
 from typing import Annotated, Literal
 
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictInt,
+    field_validator,
+    model_validator,
+)
+
 from accountable.core.errors import invalid
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, field_validator, model_validator
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
@@ -44,6 +53,7 @@ class Strict(BaseModel):
 
 # ---------- organizations ----------
 
+
 class OrganizationCreate(Strict):
     name: Required
     website: Optional = None
@@ -59,6 +69,7 @@ class OrganizationUpdate(Strict):
 
 
 # ---------- contacts ----------
+
 
 class ContactCreate(Strict):
     name: Required
@@ -83,6 +94,7 @@ class ContactUpdate(Strict):
 
 
 # ---------- deals ----------
+
 
 class DealCreate(Strict):
     name: Required
@@ -111,6 +123,7 @@ class DealMove(Strict):
 
 # ---------- activities ----------
 
+
 class ActivityCreate(Strict):
     kind: Kind
     description: Required
@@ -136,7 +149,15 @@ class ActivityUpdate(Strict):
 
 
 NOT_NULL = {
-    "name", "stage", "value", "probability", "status", "kind", "description", "occurred_at", "follow_up_done",
+    "name",
+    "stage",
+    "value",
+    "probability",
+    "status",
+    "kind",
+    "description",
+    "occurred_at",
+    "follow_up_done",
 }
 
 

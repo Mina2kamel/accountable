@@ -16,10 +16,21 @@ STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"]
 OPEN_STAGES = ["new", "qualified", "proposal", "negotiation"]
 CLOSED_STAGES = ["won", "lost"]
 LABELS = {
-    "new": "New", "qualified": "Qualified", "proposal": "Proposal",
-    "negotiation": "Negotiation", "won": "Won", "lost": "Lost",
+    "new": "New",
+    "qualified": "Qualified",
+    "proposal": "Proposal",
+    "negotiation": "Negotiation",
+    "won": "Won",
+    "lost": "Lost",
 }
-USUAL_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+USUAL_PROBABILITY = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
 
 
 def expected_revenue(value: int, probability: int) -> int:
@@ -71,15 +82,23 @@ def stage_rules(current: dict[str, Any], changes: dict[str, Any]) -> dict[str, A
 
 def record_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: str) -> None:
     """E6: a stage-change entry with the time."""
-    conn.execute(insert(activities).values(
-        kind="stage_change", deal_id=deal_id, contact_id=None,
-        description=stage_change_text(from_stage, to_stage),
-        from_stage=from_stage, to_stage=to_stage, occurred_at=clock.now(),
-        follow_up_date=None, follow_up_done=False,
-    ))
+    conn.execute(
+        insert(activities).values(
+            kind="stage_change",
+            deal_id=deal_id,
+            contact_id=None,
+            description=stage_change_text(from_stage, to_stage),
+            from_stage=from_stage,
+            to_stage=to_stage,
+            occurred_at=clock.now(),
+            follow_up_date=None,
+            follow_up_done=False,
+        )
+    )
 
 
 # ---------- positions ----------
+
 
 def column_ids(conn: Connection, stage: str, exclude: int | None = None) -> list[int]:
     query = select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)

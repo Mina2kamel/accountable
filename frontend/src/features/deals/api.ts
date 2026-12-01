@@ -43,16 +43,24 @@ export interface DealImpact {
 
 export const DEALS_KEY = ["deals"] as const;
 
-export const useDeals = () => useQuery({ queryKey: DEALS_KEY, queryFn: () => api.get<Deal[]>("/deals") });
+export const useDeals = () =>
+  useQuery({ queryKey: DEALS_KEY, queryFn: () => api.get<Deal[]>("/deals") });
 
 export const useDeal = (id: number) =>
   useQuery({ queryKey: ["deal", id], queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
 
 export const dealImpact = (id: number) => api.get<DealImpact>(`/deals/${id}/delete-impact`);
 
-export const useCreateDeal = () => useSave((body: DealInput) => api.post<DealDetail>("/deals", body));
+export const useCreateDeal = () =>
+  useSave((body: DealInput) => api.post<DealDetail>("/deals", body));
 
 export const useUpdateDeal = () =>
-  useSave(({ id, body }: { id: number; body: Partial<DealInput> }) => api.patch<DealDetail>(`/deals/${id}`, body));
+  useSave(({ id, body }: { id: number; body: Partial<DealInput> }) =>
+    api.patch<DealDetail>(`/deals/${id}`, body),
+  );
 
-export const useDeleteDeal = () => useSave((id: number) => api.delete(`/deals/${id}`), (id) => ["deal", id]);
+export const useDeleteDeal = () =>
+  useSave(
+    (id: number) => api.delete(`/deals/${id}`),
+    (id) => ["deal", id],
+  );

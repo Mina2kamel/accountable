@@ -22,10 +22,19 @@ interface SearchSelectProps {
 }
 
 /** A select you can type into to find an option (organizations and contacts). */
-export function SearchSelect({ id, value, onChange, options, placeholder, noneLabel, invalid }: SearchSelectProps) {
+export function SearchSelect({
+  id,
+  value,
+  onChange,
+  options,
+  placeholder,
+  noneLabel,
+  invalid,
+}: SearchSelectProps) {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
   const groups = [...new Set(options.map((o) => o.group ?? ""))];
+  const popupId = `${id}-options`;
 
   const choose = (next: number | null) => {
     onChange(next);
@@ -35,16 +44,27 @@ export function SearchSelect({ id, value, onChange, options, placeholder, noneLa
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button id={id} type="button" className="combo-trigger" role="combobox" aria-expanded={open}
-          aria-invalid={invalid || undefined}>
-          {selected ? <span>{selected.label}</span> : <span className="placeholder">{placeholder}</span>}
+        <button
+          id={id}
+          type="button"
+          className="combo-trigger"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={popupId}
+          aria-invalid={invalid || undefined}
+        >
+          {selected ? (
+            <span>{selected.label}</span>
+          ) : (
+            <span className="placeholder">{placeholder}</span>
+          )}
           <ChevronsUpDown size={15} opacity={0.5} aria-hidden />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className="combo-pop" align="start" sideOffset={4}>
+        <Popover.Content id={popupId} className="combo-pop" align="start" sideOffset={4}>
           <Command label={placeholder}>
-            <Command.Input placeholder="Type to search" autoFocus />
+            <Command.Input placeholder="Type to search" />
             <Command.List>
               <Command.Empty>No matches</Command.Empty>
               <Command.Item value={`__none ${noneLabel}`} onSelect={() => choose(null)}>
@@ -55,8 +75,12 @@ export function SearchSelect({ id, value, onChange, options, placeholder, noneLa
                   {options
                     .filter((o) => (o.group ?? "") === group)
                     .map((o) => (
-                      <Command.Item key={o.value} value={`${o.label} #${o.value}`} keywords={o.hint ? [o.hint] : undefined}
-                        onSelect={() => choose(o.value)}>
+                      <Command.Item
+                        key={o.value}
+                        value={`${o.label} #${o.value}`}
+                        keywords={o.hint ? [o.hint] : undefined}
+                        onSelect={() => choose(o.value)}
+                      >
                         <span>{o.label}</span>
                         {o.hint && <small>{o.hint}</small>}
                       </Command.Item>

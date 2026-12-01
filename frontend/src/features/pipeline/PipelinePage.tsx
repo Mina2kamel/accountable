@@ -40,8 +40,11 @@ export function PipelinePage() {
   const shown = useMemo(() => {
     const recent = (d: Deal) => isOpen(d.stage) || (!!d.close_date && d.close_date >= since);
     const match = (d: Deal) =>
-      !needle || [d.name, d.organization_name, d.contact_name].some((t) => t?.toLowerCase().includes(needle));
-    return Object.fromEntries(STAGE_KEYS.map((s) => [s, board[s].filter((d) => recent(d) && match(d))])) as typeof board;
+      !needle ||
+      [d.name, d.organization_name, d.contact_name].some((t) => t?.toLowerCase().includes(needle));
+    return Object.fromEntries(
+      STAGE_KEYS.map((s) => [s, board[s].filter((d) => recent(d) && match(d))]),
+    ) as typeof board;
   }, [board, needle, since]);
 
   return (
@@ -53,8 +56,8 @@ export function PipelinePage() {
             {query.data && (
               <p className="band-sub mono" data-testid="board-totals" style={{ fontSize: 14 }}>
                 <b style={{ color: "#fff" }}>{formatMoney(head.value)}</b> open ·{" "}
-                <b style={{ color: "var(--green)" }}>{formatMoney(head.expected)}</b> expected · {head.count} open deals,{" "}
-                {head.late} late
+                <b style={{ color: "var(--green)" }}>{formatMoney(head.expected)}</b> expected ·{" "}
+                {head.count} open deals, {head.late} late
               </p>
             )}
           </div>
@@ -70,13 +73,20 @@ export function PipelinePage() {
       <main className="main flat">
         <LoadState isPending={query.isPending} error={query.error}>
           {() => (
-            <Board board={shown} drag={drag} onAdd={setAddingAt}
-              onOpen={(d) => navigate(`/deals/${d.id}`)} />
+            <Board
+              board={shown}
+              drag={drag}
+              onAdd={setAddingAt}
+              onOpen={(d) => navigate(`/deals/${d.id}`)}
+            />
           )}
         </LoadState>
       </main>
-      <DealForm open={addingAt !== null} onOpenChange={(o) => !o && setAddingAt(null)}
-        defaults={{ stage: addingAt ?? "new" }} />
+      <DealForm
+        open={addingAt !== null}
+        onOpenChange={(o) => !o && setAddingAt(null)}
+        defaults={{ stage: addingAt ?? "new" }}
+      />
     </>
   );
 }

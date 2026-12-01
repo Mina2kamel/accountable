@@ -1,4 +1,10 @@
-import { test as base, expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 /** Every test fails on any browser console error or page error (G7). */
 export const test = base.extend<{ page: Page }>({
@@ -24,7 +30,11 @@ export function uid(prefix: string): string {
 
 // ---------- setting up data through the API ----------
 
-export async function post<T = { id: number; name: string }>(request: APIRequestContext, path: string, data: object) {
+export async function post<T = { id: number; name: string }>(
+  request: APIRequestContext,
+  path: string,
+  data: object,
+) {
   const response = await request.post(`/api${path}`, { data });
   expect(response.status(), await response.text()).toBe(201);
   return (await response.json()) as T;
@@ -42,7 +52,10 @@ export async function get<T>(request: APIRequestContext, path: string): Promise<
 export async function choose(page: Page, label: string, option: string) {
   await page.getByRole("combobox", { name: label }).click();
   await page.getByPlaceholder("Type to search").fill(option);
-  await page.getByRole("option", { name: new RegExp(option) }).first().click();
+  await page
+    .getByRole("option", { name: new RegExp(option) })
+    .first()
+    .click();
 }
 
 export function row(page: Page, text: string): Locator {

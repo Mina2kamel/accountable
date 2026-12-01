@@ -13,9 +13,18 @@ async function timed(action: () => Promise<unknown>): Promise<number> {
 
 const SCREENS: { path: string; ready: (page: Page) => Promise<void> }[] = [
   { path: "/", ready: (p) => expect(p.getByRole("img", { name: "Sales funnel" })).toBeVisible() },
-  { path: "/organizations", ready: (p) => expect(p.getByRole("table").getByText("Northwind Logistics")).toBeVisible() },
-  { path: "/contacts", ready: (p) => expect(p.getByRole("table").getByText("Priya Raman")).toBeVisible() },
-  { path: "/deals", ready: (p) => expect(p.getByRole("table").getByText("Grid monitoring licence")).toBeVisible() },
+  {
+    path: "/organizations",
+    ready: (p) => expect(p.getByRole("table").getByText("Northwind Logistics")).toBeVisible(),
+  },
+  {
+    path: "/contacts",
+    ready: (p) => expect(p.getByRole("table").getByText("Priya Raman")).toBeVisible(),
+  },
+  {
+    path: "/deals",
+    ready: (p) => expect(p.getByRole("table").getByText("Grid monitoring licence")).toBeVisible(),
+  },
   { path: "/pipeline", ready: (p) => expect(p.getByText("Grid monitoring licence")).toBeVisible() },
 ];
 
@@ -35,7 +44,12 @@ test("moving between screens and opening a record is quick", async ({ page }) =>
   await page.goto("/deals");
   await expect(page.getByRole("table")).toBeVisible();
   const ms = await timed(async () => {
-    await page.getByRole("row").filter({ hasText: "Grid monitoring licence" }).locator("td").first().click();
+    await page
+      .getByRole("row")
+      .filter({ hasText: "Grid monitoring licence" })
+      .locator("td")
+      .first()
+      .click();
     await expect(page.getByRole("list", { name: "Timeline" })).toBeVisible();
   });
   expect(ms).toBeLessThan(LIMIT);
@@ -59,7 +73,9 @@ test("a drop updates the board within a second", async ({ page, request }) => {
   const card = page.locator(`[data-deal-id="${deal.id}"]`);
   await pickUp(page, card);
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("region", { name: "Qualified column" }).locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Qualified column" }).locator(`[data-deal-id="${deal.id}"]`),
+  ).toBeVisible();
   const ms = await timed(async () => {
     await page.keyboard.press("Space");
     await expect(card).toContainText("25%");

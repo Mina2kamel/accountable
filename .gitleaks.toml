@@ -1,0 +1,22 @@
+# gitleaks settings for `npm run check` (run by scripts/gitleaks.mjs).
+# Uses gitleaks' default rules, and skips only what isn't this project's own content.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env holds local secrets on purpose (the script checks git ignores it)"
+paths = ['''(^|[\/])\.env$''']
+
+[[allowlists]]
+description = "Installed dependencies, build output, caches and test output: not ours, never committed"
+paths = [
+  '''(^|[\/])\.git[\/]''',
+  '''(^|[\/])node_modules[\/]''',
+  '''(^|[\/])\.venv[\/]''',
+  '''(^|[\/])(dist|coverage|test-results|playwright-report|\.playwright-mcp)[\/]''',
+  '''(^|[\/])(__pycache__|\.pytest_cache|\.ruff_cache)[\/]''',
+  '''(^|[\/])backend[\/]data[\/]''',
+  '''(^|[\/])e2e[\/]\.data[\/]''',
+  '''\.tsbuildinfo$''',
+]

@@ -134,7 +134,7 @@ Requirement numbers are used by the tests.
 - **P3.** Dragging a card to another column changes the deal's stage (with E4, E6, E7). Dragging within a column, or dropping at any point in another column, puts it at exactly that place. The place is kept after refresh and restart.
 - **P4.** The board header shows the total value and expected revenue of open deals (not Won or Lost). Each column header shows its deal count, total value and expected revenue. All of these change the moment a card moves. The search box filters every column.
 - **P5.** Each column has a "+" button (labelled "Add a deal at Proposal" for screen readers) that opens the new deal form with that stage set. The new deal goes to the top of the column.
-- **P6.** Cards can also be moved with the keyboard: Space picks a card up, Left and Right move it to the top of the next column, Up and Down swap it with the neighbouring card, and Space drops it.
+- **P6.** Cards can also be moved with the keyboard: Space picks a card up, Left and Right move it to the top of the next column, Up and Down swap it with the neighbouring card, and Space drops it. Enter opens the card's deal, as a click does.
 - **P7.** A deal whose stage changes from a form or the deal page goes to the top of its new column.
 
 ### Activities
@@ -179,6 +179,8 @@ Code is grouped by business area, not by kind of code. Everything for the CRM li
 
 ```
 package.json              npm scripts and the frontend workspace
+scripts/                  check.mjs runs every check; gitleaks.mjs fetches and runs gitleaks
+eslint.config.mjs, .prettierrc.json, .gitleaks.toml   lint, format and secret-scan settings
 pyproject.toml, uv.lock   Python project; declares backend/accountable as the package,
                           so uvicorn and pytest work from the repo root on every OS
 playwright.config.ts      end-to-end setup: its own ports and database
@@ -188,7 +190,7 @@ backend/
     main.py               create_app(): builds the FastAPI app, the Host check, and each area's router
     core/                 shared by every area, nothing CRM-specific
       config.py           database path (ACCOUNTABLE_DB), host 127.0.0.1, port, allowed hosts
-      db.py               engine, the one MetaData, foreign keys on, get_conn dependency
+      db.py               engine, the one MetaData, foreign keys on, the Conn dependency
       clock.py            local "today" and "now", so tests can fix the date
       errors.py           shared error helpers
     crm/

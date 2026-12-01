@@ -18,7 +18,9 @@ describe("OrganizationForm", () => {
   });
 
   it("saves with a name only, sending empty fields as null", async () => {
-    const api = fakeApi((method, _path, body) => (method === "POST" ? { id: 1, ...(body as object) } : []));
+    const api = fakeApi((method, _path, body) =>
+      method === "POST" ? { id: 1, ...(body as object) } : [],
+    );
     const onOpenChange = vi.fn();
     renderWithProviders(<OrganizationForm open onOpenChange={onOpenChange} />);
     await userEvent.type(screen.getByLabelText(/Name/), "  Acme Ltd ");
@@ -26,13 +28,20 @@ describe("OrganizationForm", () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     const [url, init] = writes(api)[0];
     expect(url).toBe("/api/organizations");
-    expect(JSON.parse(String(init!.body))).toEqual({ name: "Acme Ltd", industry: null, website: null, notes: null });
+    expect(JSON.parse(String(init!.body))).toEqual({
+      name: "Acme Ltd",
+      industry: null,
+      website: null,
+      notes: null,
+    });
   });
 
   it("shows a server's field error next to its field", async () => {
     fakeApi((method) =>
       method === "POST"
-        ? new Response(JSON.stringify({ detail: [{ loc: ["body", "name"], msg: "Name taken" }] }), { status: 422 })
+        ? new Response(JSON.stringify({ detail: [{ loc: ["body", "name"], msg: "Name taken" }] }), {
+            status: 422,
+          })
         : [],
     );
     renderWithProviders(<OrganizationForm open onOpenChange={() => {}} />);

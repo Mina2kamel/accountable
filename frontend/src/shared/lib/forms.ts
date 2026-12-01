@@ -13,7 +13,11 @@ export function blankToNull(value: string | null | undefined): string | null {
 export const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** Put the server's field errors next to their fields; anything else goes in a toast. */
-export function showSaveError<T extends FieldValues>(error: unknown, setError: UseFormSetError<T>, fields: string[]) {
+export function showSaveError<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+  fields: string[],
+) {
   if (error instanceof ApiError && error.fieldErrors.length) {
     let shown = false;
     for (const fe of error.fieldErrors) {

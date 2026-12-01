@@ -2,9 +2,14 @@
 
 from typing import Any
 
-from sqlalchemy import Connection, Table, select
+from sqlalchemy import Connection, Table, insert, select
 
 from accountable.core.errors import invalid, not_found
+
+
+def insert_row(conn: Connection, table: Table, **values: Any) -> int:
+    """Insert one row and return its new id."""
+    return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
 
 
 def get_row(conn: Connection, table: Table, row_id: int, what: str) -> dict[str, Any]:

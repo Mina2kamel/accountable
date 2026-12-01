@@ -27,9 +27,21 @@ export interface StageInfo {
 
 export const STAGES: StageInfo[] = [
   { key: "new", name: "New", color: COLORS.cerulean, ink: "#FFFFFF", probability: 10 },
-  { key: "qualified", name: "Qualified", color: COLORS.marigold, ink: COLORS.midnight, probability: 25 },
+  {
+    key: "qualified",
+    name: "Qualified",
+    color: COLORS.marigold,
+    ink: COLORS.midnight,
+    probability: 25,
+  },
   { key: "proposal", name: "Proposal", color: COLORS.coral, ink: COLORS.midnight, probability: 50 },
-  { key: "negotiation", name: "Negotiation", color: COLORS.midnight, ink: "#FFFFFF", probability: 75 },
+  {
+    key: "negotiation",
+    name: "Negotiation",
+    color: COLORS.midnight,
+    ink: "#FFFFFF",
+    probability: 75,
+  },
   { key: "won", name: "Won", color: COLORS.green, ink: COLORS.midnight, probability: 100 },
   { key: "lost", name: "Lost", color: COLORS.raspberry, ink: "#FFFFFF", probability: 0 },
 ];

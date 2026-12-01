@@ -2,13 +2,13 @@
 
 from typing import Any
 
-from fastapi import APIRouter, Depends
-from sqlalchemy import Connection, delete, insert, or_, select, update
+from fastapi import APIRouter
+from sqlalchemy import Connection, delete, or_, select, update
 
 from accountable.core import clock
-from accountable.core.db import get_conn
+from accountable.core.db import Conn
 from accountable.core.errors import invalid
-from accountable.crm.common import check_link, get_row
+from accountable.crm.common import check_link, get_row, insert_row
 from accountable.crm.schemas import ActivityCreate, ActivityUpdate, changes
 from accountable.crm.tables import activities, contacts, deals
 
@@ -26,9 +26,9 @@ def _entries_query():
             _deal.c.name.label("deal_name"),
         )
         .select_from(
-            activities
-            .outerjoin(_contact, activities.c.contact_id == _contact.c.id)
-            .outerjoin(_deal, activities.c.deal_id == _deal.c.id)
+            activities.outerjoin(_contact, activities.c.contact_id == _contact.c.id).outerjoin(
+                _deal, activities.c.deal_id == _deal.c.id
+            )
         )
         .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
     )
@@ -76,18 +76,18 @@ def _editable(conn: Connection, activity_id: int) -> dict[str, Any]:
 
 
 @router.post("", status_code=201)
-def create_activity(body: ActivityCreate, conn: Connection = Depends(get_conn)):
+def create_activity(body: ActivityCreate, conn: Conn):
     check_link(conn, contacts, body.contact_id, "contact_id", "contact")
     check_link(conn, deals, body.deal_id, "deal_id", "deal")
     values = body.model_dump()
     values["occurred_at"] = values["occurred_at"] or clock.now()
-    activity_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+    activity_id = insert_row(conn, activities, **values)
     conn.commit()
     return _read(conn, activity_id)
 
 
 @router.patch("/{activity_id}")
-def update_activity(activity_id: int, body: ActivityUpdate, conn: Connection = Depends(get_conn)):
+def update_activity(activity_id: int, body: ActivityUpdate, conn: Conn):
     _editable(conn, activity_id)
     values = changes(body)
     if values:
@@ -97,7 +97,7 @@ def update_activity(activity_id: int, body: ActivityUpdate, conn: Connection = D
 
 
 @router.delete("/{activity_id}", status_code=204)
-def delete_activity(activity_id: int, conn: Connection = Depends(get_conn)):
+def delete_activity(activity_id: int, conn: Conn):
     _editable(conn, activity_id)
     conn.execute(delete(activities).where(activities.c.id == activity_id))
     conn.commit()

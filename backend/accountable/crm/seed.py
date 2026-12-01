@@ -6,24 +6,51 @@ For a given "today" and time, the data is always the same.
 
 import calendar
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import Engine, insert
 
 from accountable.core import clock
 from accountable.core.config import db_path
 from accountable.core.db import make_engine, metadata
+from accountable.crm.common import insert_row
 from accountable.crm.pipeline import STAGES, USUAL_PROBABILITY, stage_change_text
 from accountable.crm.tables import activities, contacts, deals, organizations
 
 ORGANIZATIONS = [
-    ("Northwind Logistics", "Logistics", "northwindlogistics.com", "Regional freight and warehousing. Runs 14 depots."),
-    ("Bluepeak Health", "Healthcare", "bluepeakhealth.org", "Group of 9 clinics. Decisions go through the operations board."),
-    ("Lumen Retail Group", "Retail", "lumenretail.com", "Fashion and home stores across the north west."),
-    ("Harbor & Finch Legal", "Legal", "harborfinch.law", "Mid-size law firm. Careful buyers, long reviews."),
+    (
+        "Northwind Logistics",
+        "Logistics",
+        "northwindlogistics.com",
+        "Regional freight and warehousing. Runs 14 depots.",
+    ),
+    (
+        "Bluepeak Health",
+        "Healthcare",
+        "bluepeakhealth.org",
+        "Group of 9 clinics. Decisions go through the operations board.",
+    ),
+    (
+        "Lumen Retail Group",
+        "Retail",
+        "lumenretail.com",
+        "Fashion and home stores across the north west.",
+    ),
+    (
+        "Harbor & Finch Legal",
+        "Legal",
+        "harborfinch.law",
+        "Mid-size law firm. Careful buyers, long reviews.",
+    ),
     ("Cobalt Foods", "Food and drink", "cobaltfoods.co", "Restaurant group with central kitchens."),
     ("Arden Manufacturing", "Manufacturing", "ardenmfg.com", "Precision parts. Two plants."),
     ("Marlow Hotels", "Hospitality", "marlowhotels.com", "Boutique hotels, 6 sites."),
-    ("Sable Analytics", "Software", "sable-analytics.io", "Data consultancy. Long-standing customer."),
+    (
+        "Sable Analytics",
+        "Software",
+        "sable-analytics.io",
+        "Data consultancy. Long-standing customer.",
+    ),
     ("Tideway Energy", "Energy", "tidewayenergy.com", "Grid services and solar farms."),
     ("Kestrel Software", "Software", "kestrelsoftware.dev", None),
 ]
@@ -44,7 +71,13 @@ CONTACTS = [
     ("Oliver Grant", "Harbor & Finch Legal", "Knowledge Manager", "customer", None),
     ("Ruth Adeyemi", "Northwind Logistics", "Fleet Manager", "qualified", "+1 206 555 0119"),
     ("Liam Carter", "Northwind Logistics", "Warehouse Director", "customer", "+1 206 555 0184"),
-    ("Sofia Lindqvist", "Marlow Hotels", "Guest Experience Director", "qualified", "+1 305 555 0102"),
+    (
+        "Sofia Lindqvist",
+        "Marlow Hotels",
+        "Guest Experience Director",
+        "qualified",
+        "+1 305 555 0102",
+    ),
     ("Ben Howell", "Marlow Hotels", "Facilities Manager", "lead", None),
     ("Kenji Watanabe", "Arden Manufacturing", "Plant Manager", "qualified", "+1 734 555 0147"),
     ("Claire Dubois", "Arden Manufacturing", "Operations Director", "lead", None),
@@ -60,20 +93,92 @@ CONTACTS = [
 # name, organization, main contact, stage, value, probability (None: usual), close date rule
 # Close date rules: ("days", n) from today, or ("month", months back, day of month).
 DEALS = [
-    ("Fleet tracking pilot", "Northwind Logistics", "Ruth Adeyemi", "new", 18000, None, ("days", 66)),
-    ("Clinic scheduling rollout", "Bluepeak Health", "Grace Okafor", "new", 24000, None, ("days", 81)),
+    (
+        "Fleet tracking pilot",
+        "Northwind Logistics",
+        "Ruth Adeyemi",
+        "new",
+        18000,
+        None,
+        ("days", 66),
+    ),
+    (
+        "Clinic scheduling rollout",
+        "Bluepeak Health",
+        "Grace Okafor",
+        "new",
+        24000,
+        None,
+        ("days", 81),
+    ),
     ("Website refresh", None, "Jordan Pike", "new", 9500, None, ("days", 51)),
-    ("Contract review suite", "Harbor & Finch Legal", "Helen Marsh", "qualified", 32000, None, ("days", 24)),
-    ("Kitchen ops platform", "Cobalt Foods", "Marcus Hale", "qualified", 27500, None, ("days", -11)),
-    ("Plant maintenance plan", "Arden Manufacturing", "Kenji Watanabe", "proposal", 64000, None, ("days", 17)),
+    (
+        "Contract review suite",
+        "Harbor & Finch Legal",
+        "Helen Marsh",
+        "qualified",
+        32000,
+        None,
+        ("days", 24),
+    ),
+    (
+        "Kitchen ops platform",
+        "Cobalt Foods",
+        "Marcus Hale",
+        "qualified",
+        27500,
+        None,
+        ("days", -11),
+    ),
+    (
+        "Plant maintenance plan",
+        "Arden Manufacturing",
+        "Kenji Watanabe",
+        "proposal",
+        64000,
+        None,
+        ("days", 17),
+    ),
     ("Guest app redesign", "Marlow Hotels", "Sofia Lindqvist", "proposal", 41000, 60, ("days", -5)),
-    ("Data platform renewal", "Sable Analytics", "Priya Raman", "negotiation", 46500, None, ("days", -4)),
-    ("Grid monitoring licence", "Tideway Energy", "Tom Becker", "negotiation", 88000, None, ("days", 10)),
-    ("Warehouse sensors", "Northwind Logistics", "Liam Carter", "won", 47500, None, ("month", 0, 6)),
+    (
+        "Data platform renewal",
+        "Sable Analytics",
+        "Priya Raman",
+        "negotiation",
+        46500,
+        None,
+        ("days", -4),
+    ),
+    (
+        "Grid monitoring licence",
+        "Tideway Energy",
+        "Tom Becker",
+        "negotiation",
+        88000,
+        None,
+        ("days", 10),
+    ),
+    (
+        "Warehouse sensors",
+        "Northwind Logistics",
+        "Liam Carter",
+        "won",
+        47500,
+        None,
+        ("month", 0, 6),
+    ),
     ("Patient portal", "Bluepeak Health", "Samuel Ortiz", "won", 61000, None, ("month", 1, 22)),
     ("Menu pricing tool", "Cobalt Foods", "Marcus Hale", "won", 36000, None, ("month", 2, 25)),
     ("Sales dashboards", "Kestrel Software", "Rachel Kim", "won", 48500, None, ("month", 2, 10)),
-    ("Matter tracking", "Harbor & Finch Legal", "Oliver Grant", "won", 29000, None, ("month", 3, 19)),
+    (
+        "Matter tracking",
+        "Harbor & Finch Legal",
+        "Oliver Grant",
+        "won",
+        29000,
+        None,
+        ("month", 3, 19),
+    ),
     ("Loyalty program", "Lumen Retail Group", "Isla Morgan", "won", 52500, None, ("month", 4, 28)),
     ("Energy audit app", "Tideway Energy", "Tom Becker", "won", 38000, None, ("month", 5, 17)),
     ("Room sensor pilot", "Marlow Hotels", "Ben Howell", "lost", 22000, None, ("month", 0, 3)),
@@ -102,11 +207,32 @@ STORY = [
     ("call", "c:Marcus Hale", "Call back about kitchen rollout", 60 * 24 * 10, -7, False),
     ("email", "d:Guest app redesign", "Send proposal draft", 60 * 24 * 9, -4, False),
     ("note", "d:Data platform renewal", "Chase legal sign-off on renewal", 60 * 24 * 3, -1, False),
-    ("call", "d:Clinic scheduling rollout", "Product demo for clinic managers", 60 * 24 * 2, 3, False),
+    (
+        "call",
+        "d:Clinic scheduling rollout",
+        "Product demo for clinic managers",
+        60 * 24 * 2,
+        3,
+        False,
+    ),
     ("email", "c:Ana Silva", "Intro call with store ops lead", 60 * 24 * 1 + 200, 6, False),
     ("note", "c:Helen Marsh", "Send security questionnaire answers", 60 * 24 * 12, -9, True),
-    ("call", "c:Kenji Watanabe", "Walked through maintenance plan options", 60 * 24 * 6, None, False),
-    ("email", "d:Plant maintenance plan", "Sent proposal with three service tiers", 60 * 24 * 4, 12, False),
+    (
+        "call",
+        "c:Kenji Watanabe",
+        "Walked through maintenance plan options",
+        60 * 24 * 6,
+        None,
+        False,
+    ),
+    (
+        "email",
+        "d:Plant maintenance plan",
+        "Sent proposal with three service tiers",
+        60 * 24 * 4,
+        12,
+        False,
+    ),
     ("call", "c:Ruth Adeyemi", "First call about tracking 120 vans", 60 * 24 * 14, None, False),
 ]
 
@@ -177,10 +303,16 @@ def seed(engine: Engine) -> dict[str, int]:
         org_ids: dict[str, int] = {}
         for i, (name, industry, website, notes) in enumerate(ORGANIZATIONS):
             created = now - timedelta(days=200 - i * 3)
-            org_ids[name] = conn.execute(insert(organizations).values(
-                name=name, industry=industry, website=website, notes=notes,
-                created_at=created, updated_at=created,
-            )).inserted_primary_key[0]
+            org_ids[name] = insert_row(
+                conn,
+                organizations,
+                name=name,
+                industry=industry,
+                website=website,
+                notes=notes,
+                created_at=created,
+                updated_at=created,
+            )
         counts["organizations"] = len(org_ids)
 
         contact_ids: dict[str, int] = {}
@@ -188,10 +320,18 @@ def seed(engine: Engine) -> dict[str, int]:
             first, last = name.lower().split(" ", 1)
             domain = next((o[2] for o in ORGANIZATIONS if o[0] == org), "mail.com")
             created = now - timedelta(days=190 - i * 4)
-            contact_ids[name] = conn.execute(insert(contacts).values(
-                name=name, email=f"{first}.{last.replace(' ', '')}@{domain}", phone=phone, job_title=title,
-                organization_id=org_ids.get(org), status=status, created_at=created, updated_at=created,
-            )).inserted_primary_key[0]
+            contact_ids[name] = insert_row(
+                conn,
+                contacts,
+                name=name,
+                email=f"{first}.{last.replace(' ', '')}@{domain}",
+                phone=phone,
+                job_title=title,
+                organization_id=org_ids.get(org),
+                status=status,
+                created_at=created,
+                updated_at=created,
+            )
         counts["contacts"] = len(contact_ids)
 
         deal_ids: dict[str, int] = {}
@@ -205,24 +345,40 @@ def seed(engine: Engine) -> dict[str, int]:
                 end = latest - timedelta(days=i % 4, minutes=i * 41)
                 created = now - timedelta(days=40 + i * 6)
             end = min(end, latest)
-            deal_ids[name] = conn.execute(insert(deals).values(
-                name=name, organization_id=org_ids.get(org), contact_id=contact_ids[contact],
-                stage=stage, value=value,
+            deal_ids[name] = insert_row(
+                conn,
+                deals,
+                name=name,
+                organization_id=org_ids.get(org),
+                contact_id=contact_ids[contact],
+                stage=stage,
+                value=value,
                 probability=probability if probability is not None else USUAL_PROBABILITY[stage],
-                close_date=close, position=positions[stage], created_at=created, updated_at=end,
-            )).inserted_primary_key[0]
+                close_date=close,
+                position=positions[stage],
+                created_at=created,
+                updated_at=end,
+            )
             positions[stage] += 1
 
             # Stage-change history, spread from creation to the last move.
             path = _path(stage, name)
-            steps = list(zip(path, path[1:]))
+            steps = list(pairwise(path))
             for n, (a, b) in enumerate(steps, start=1):
                 when = created + (end - created) * n / len(steps)
-                conn.execute(insert(activities).values(
-                    kind="stage_change", deal_id=deal_ids[name], description=stage_change_text(a, b),
-                    from_stage=a, to_stage=b, occurred_at=_working_hours(when, latest),
-                    follow_up_done=False, created_at=when, updated_at=when,
-                ))
+                conn.execute(
+                    insert(activities).values(
+                        kind="stage_change",
+                        deal_id=deal_ids[name],
+                        description=stage_change_text(a, b),
+                        from_stage=a,
+                        to_stage=b,
+                        occurred_at=_working_hours(when, latest),
+                        follow_up_done=False,
+                        created_at=when,
+                        updated_at=when,
+                    )
+                )
                 counts["stage_changes"] += 1
         counts["deals"] = len(deal_ids)
 
@@ -233,12 +389,21 @@ def seed(engine: Engine) -> dict[str, int]:
                 return {"contact_id": contact_ids[ref[2:]], "deal_id": None}
             return {"contact_id": None, "deal_id": deal_ids[ref[2:]]}
 
-        def add(kind: str, ref: str | None, text: str, when: datetime, follow: int | None, done: bool) -> None:
-            conn.execute(insert(activities).values(
-                kind=kind, description=text, occurred_at=_working_hours(when, latest),
-                follow_up_date=today + timedelta(days=follow) if follow is not None else None,
-                follow_up_done=done, created_at=when, updated_at=when, **link(ref),
-            ))
+        def add(
+            kind: str, ref: str | None, text: str, when: datetime, follow: int | None, done: bool
+        ) -> None:
+            conn.execute(
+                insert(activities).values(
+                    kind=kind,
+                    description=text,
+                    occurred_at=_working_hours(when, latest),
+                    follow_up_date=today + timedelta(days=follow) if follow is not None else None,
+                    follow_up_done=done,
+                    created_at=when,
+                    updated_at=when,
+                    **link(ref),
+                )
+            )
             counts["activities"] += 1
 
         for kind, ref, text, minutes, follow, done in STORY:
@@ -251,7 +416,9 @@ def seed(engine: Engine) -> dict[str, int]:
             kind = kinds[i % 3]
             ref = refs[(i * 7) % len(refs)]
             text = TEMPLATES[kind][(i // 3) % len(TEMPLATES[kind])]
-            when = now - timedelta(days=8 + (i * 37) % 170, hours=(i * 5) % 9, minutes=(i * 13) % 60)
+            when = now - timedelta(
+                days=8 + (i * 37) % 170, hours=(i * 5) % 9, minutes=(i * 13) % 60
+            )
             follow = -(20 + i) if i % 9 == 0 else None  # a few old follow-ups, already done
             add(kind, ref, text, when, follow, follow is not None)
 

@@ -8,11 +8,16 @@ describe("ServerDown", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("shows the message when the API can't be reached", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => {
-      throw new TypeError("Failed to fetch");
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+    );
     renderWithProviders(<OrganizationsPage />);
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Can't reach Accountable's server."));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Can't reach Accountable's server."),
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("Is npm run dev still running?");
   });
 

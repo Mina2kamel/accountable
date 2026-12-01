@@ -14,8 +14,9 @@ const column = (page: Page, stage: string) => page.getByRole("region", { name: `
 const card = (page: Page, id: number) => page.locator(`[data-deal-id="${id}"]`);
 
 async function ids(page: Page, stage: string): Promise<number[]> {
-  return (await column(page, stage).locator("[data-deal-id]").evaluateAll((els) =>
-    els.map((e) => Number(e.getAttribute("data-deal-id"))))) as number[];
+  return (await column(page, stage)
+    .locator("[data-deal-id]")
+    .evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-deal-id"))))) as number[];
 }
 
 /** Only the given deals, in the order the column shows them. */
@@ -52,7 +53,8 @@ async function below(target: Locator) {
   return { x: b.x + b.width / 2, y: b.y + b.height - 6 };
 }
 
-const money = (text: string | null) => Number((text ?? "").match(/\$([\d,]+) USD/)![1].replace(/,/g, ""));
+const money = (text: string | null) =>
+  Number((text ?? "").match(/\$([\d,]+) USD/)![1].replace(/,/g, ""));
 
 test.describe("pipeline", () => {
   let a: ApiDeal, x: ApiDeal, y: ApiDeal, z: ApiDeal;
@@ -60,15 +62,29 @@ test.describe("pipeline", () => {
   test.beforeEach(async ({ request, page }) => {
     const tag = uid("Pipe");
     // Created last goes to the top: Proposal shows X, Y, Z above the sample deals.
-    z = await post<ApiDeal>(request, "/deals", { name: `${tag} Z`, stage: "proposal", value: 3000 });
-    y = await post<ApiDeal>(request, "/deals", { name: `${tag} Y`, stage: "proposal", value: 2000 });
-    x = await post<ApiDeal>(request, "/deals", { name: `${tag} X`, stage: "proposal", value: 1000 });
+    z = await post<ApiDeal>(request, "/deals", {
+      name: `${tag} Z`,
+      stage: "proposal",
+      value: 3000,
+    });
+    y = await post<ApiDeal>(request, "/deals", {
+      name: `${tag} Y`,
+      stage: "proposal",
+      value: 2000,
+    });
+    x = await post<ApiDeal>(request, "/deals", {
+      name: `${tag} X`,
+      stage: "proposal",
+      value: 1000,
+    });
     a = await post<ApiDeal>(request, "/deals", { name: `${tag} A`, stage: "new", value: 10000 });
     await page.goto("/pipeline");
     await expect(card(page, a.id)).toBeVisible();
   });
 
-  test("drag a card between two cards in another column: it lands exactly there, totals change at once", async ({ page }) => {
+  test("drag a card between two cards in another column: it lands exactly there, totals change at once", async ({
+    page,
+  }) => {
     const totals = page.getByTestId("board-totals");
     const before = await totals.textContent();
     const proposalTotals = column(page, "Proposal").getByTestId("column-totals");
@@ -84,7 +100,8 @@ test.describe("pipeline", () => {
 
     await drag(page, card(page, a.id), await between(card(page, x.id), card(page, y.id)));
 
-    await expect.poll(() => orderOf(page, "Proposal", [a.id, x.id, y.id, z.id]), { timeout: 1000 })
+    await expect
+      .poll(() => orderOf(page, "Proposal", [a.id, x.id, y.id, z.id]), { timeout: 1000 })
       .toEqual([x.id, a.id, y.id, z.id]);
     await expect(card(page, a.id)).toContainText("50%", { timeout: 1000 });
     await expect(totals).not.toHaveText(before!, { timeout: 1000 });
@@ -95,7 +112,12 @@ test.describe("pipeline", () => {
 
     await page.reload();
     await expect(card(page, a.id)).toBeVisible();
-    expect(await orderOf(page, "Proposal", [a.id, x.id, y.id, z.id])).toEqual([x.id, a.id, y.id, z.id]);
+    expect(await orderOf(page, "Proposal", [a.id, x.id, y.id, z.id])).toEqual([
+      x.id,
+      a.id,
+      y.id,
+      z.id,
+    ]);
     await expect(card(page, a.id)).toContainText("50%");
 
     // The deals table shows the new stage and probability.
@@ -120,7 +142,10 @@ test.describe("pipeline", () => {
     await expect(card(page, x.id)).toBeVisible();
     expect(await orderOf(page, "Proposal", mine)).toEqual([y.id, x.id, z.id]);
     const deals = await get<ApiDeal[]>(page.request, "/deals");
-    const positions = deals.filter((d) => d.stage === "proposal").map((d) => d.position).sort((p, q) => p - q);
+    const positions = deals
+      .filter((d) => d.stage === "proposal")
+      .map((d) => d.position)
+      .sort((p, q) => p - q);
     expect(positions).toEqual(positions.map((_, i) => i));
   });
 
@@ -131,7 +156,11 @@ test.describe("pipeline", () => {
     await expect(column(page, "Negotiation").locator(`[data-deal-id="${y.id}"]`)).toBeVisible();
     await page.keyboard.press("Space");
     await expect(lifted).toHaveCount(0);
-    await expect.poll(async () => (await get<ApiDeal[]>(page.request, "/deals")).find((d) => d.id === y.id)!.stage)
+    await expect
+      .poll(
+        async () =>
+          (await get<ApiDeal[]>(page.request, "/deals")).find((d) => d.id === y.id)!.stage,
+      )
       .toBe("negotiation");
     await expect(card(page, y.id)).toContainText("75%");
 
@@ -139,7 +168,11 @@ test.describe("pipeline", () => {
     await pickUp(page, card(page, z.id));
     await page.keyboard.press("ArrowUp");
     // Wait to see it move above X before dropping, as a person would.
-    await expect.poll(async () => (await card(page, z.id).boundingBox())!.y < (await card(page, x.id).boundingBox())!.y)
+    await expect
+      .poll(
+        async () =>
+          (await card(page, z.id).boundingBox())!.y < (await card(page, x.id).boundingBox())!.y,
+      )
       .toBe(true);
     await page.keyboard.press("Space");
     await expect(lifted).toHaveCount(0);

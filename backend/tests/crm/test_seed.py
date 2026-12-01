@@ -3,6 +3,7 @@ import subprocess
 import sys
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 from sqlalchemy import select
 
@@ -18,15 +19,22 @@ def load(tmp_path):
     engine = make_engine(tmp_path / "seed.db")
     counts = seed(engine)
     with engine.connect() as conn:
-        data = {t.name: [dict(r) for r in conn.execute(select(t)).mappings()]
-                for t in (organizations, contacts, deals, activities)}
+        data = {
+            t.name: [dict(r) for r in conn.execute(select(t)).mappings()]
+            for t in (organizations, contacts, deals, activities)
+        }
     engine.dispose()
     return counts, data
 
 
 def test_counts_and_spread(tmp_path):
     _, data = load(tmp_path)
-    orgs, people, sales, acts = data["organizations"], data["contacts"], data["deals"], data["activities"]
+    orgs, people, sales, acts = (
+        data["organizations"],
+        data["contacts"],
+        data["deals"],
+        data["activities"],
+    )
     assert 8 <= len(orgs) <= 12
     assert len({o["industry"] for o in orgs}) >= 5
     assert 20 <= len(people) <= 30
@@ -35,9 +43,16 @@ def test_counts_and_spread(tmp_path):
     assert {d["stage"] for d in sales} == set(STAGES)
     late = [d for d in sales if d["stage"] not in ("won", "lost") and d["close_date"] < TODAY]
     assert len(late) >= 3
-    assert any(d["stage"] not in ("won", "lost") and d["close_date"] > TODAY + timedelta(days=30) for d in sales)
+    assert any(
+        d["stage"] not in ("won", "lost") and d["close_date"] > TODAY + timedelta(days=30)
+        for d in sales
+    )
     # Won and lost deals spread over the past 6 months.
-    closed_months = {(d["close_date"].year, d["close_date"].month) for d in sales if d["stage"] in ("won", "lost")}
+    closed_months = {
+        (d["close_date"].year, d["close_date"].month)
+        for d in sales
+        if d["stage"] in ("won", "lost")
+    }
     assert len(closed_months) == 6
     assert all(d["close_date"] <= TODAY for d in sales if d["stage"] in ("won", "lost"))
 
@@ -66,7 +81,7 @@ def test_seed_is_the_same_for_the_same_today(tmp_path):
     _, first = load(tmp_path)
     (tmp_path / "seed.db").unlink()
     _, second = load(tmp_path)
-    strip = lambda rows: [{k: v for k, v in r.items()} for r in rows]  # noqa: E731
+    strip = lambda rows: [{k: v for k, v in r.items()} for r in rows]
     for table in first:
         assert strip(first[table]) == strip(second[table])
 
@@ -75,14 +90,16 @@ def test_every_deal_past_new_has_stage_history(tmp_path):
     _, data = load(tmp_path)
     changes = [a for a in data["activities"] if a["kind"] == "stage_change"]
     for d in data["deals"]:
-        mine = sorted((a for a in changes if a["deal_id"] == d["id"]), key=lambda a: a["occurred_at"])
+        mine = sorted(
+            (a for a in changes if a["deal_id"] == d["id"]), key=lambda a: a["occurred_at"]
+        )
         if d["stage"] == "new":
             assert mine == []
         else:
             assert mine, d["name"]
             assert mine[0]["from_stage"] == "new"
             assert mine[-1]["to_stage"] == d["stage"]
-            for a, b in zip(mine, mine[1:]):
+            for a, b in pairwise(mine):
                 assert a["to_stage"] == b["from_stage"]
 
 
@@ -109,7 +126,13 @@ def test_seed_module_resets_changed_data(seeded_client, db_file):
     seeded_client.post("/api/organizations", json={"name": "Temporary Org"})
 
     env = {**os.environ, "ACCOUNTABLE_DB": str(db_file)}
-    result = subprocess.run([sys.executable, "-m", "accountable.crm.seed"], env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-m", "accountable.crm.seed"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert result.returncode == 0, result.stderr
     assert "Sample data loaded" in result.stdout
 

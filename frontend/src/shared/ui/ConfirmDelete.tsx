@@ -19,7 +19,15 @@ interface ConfirmDeleteProps {
 }
 
 /** Asks before deleting, naming the record and saying what happens to linked records (T4). */
-export function ConfirmDelete({ open, onOpenChange, name, lines, confirmLabel, onConfirm, pending }: ConfirmDeleteProps) {
+export function ConfirmDelete({
+  open,
+  onOpenChange,
+  name,
+  lines,
+  confirmLabel,
+  onConfirm,
+  pending,
+}: ConfirmDeleteProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -38,9 +46,16 @@ export function ConfirmDelete({ open, onOpenChange, name, lines, confirmLabel, o
           )}
           <div className="dialog-actions">
             <Dialog.Close asChild>
-              <button type="button" className="btn btn-quiet">Cancel</button>
+              <button type="button" className="btn btn-quiet">
+                Cancel
+              </button>
             </Dialog.Close>
-            <button type="button" className="btn btn-danger" disabled={pending || lines === undefined} onClick={onConfirm}>
+            <button
+              type="button"
+              className="btn btn-danger"
+              disabled={pending || lines === undefined}
+              onClick={onConfirm}
+            >
               {confirmLabel}
             </button>
           </div>
@@ -63,7 +78,15 @@ interface DeleteRecordProps<I> {
 }
 
 /** Fetches the delete-impact counts, asks, deletes, and says so in a toast. */
-export function DeleteRecord<I>({ target, onClose, noun, fetchImpact, describe, remove, onDeleted }: DeleteRecordProps<I>) {
+export function DeleteRecord<I>({
+  target,
+  onClose,
+  noun,
+  fetchImpact,
+  describe,
+  remove,
+  onDeleted,
+}: DeleteRecordProps<I>) {
   const impact = useQuery({
     queryKey: ["delete-impact", noun, target?.id],
     queryFn: () => fetchImpact(target!.id),
@@ -109,23 +132,30 @@ export function count(n: number, one: string, many = `${one}s`): string {
 export const impactLines = {
   organization({ contacts, deals }: { contacts: number; deals: number }): string[] {
     if (contacts === 0 && deals === 0) return ["No contacts or deals are linked to it."];
-    const parts = [contacts && count(contacts, "contact"), deals && count(deals, "deal")].filter(Boolean);
+    const parts = [contacts && count(contacts, "contact"), deals && count(deals, "deal")].filter(
+      Boolean,
+    );
     return [`Its ${parts.join(" and ")} will be kept, with no organization.`];
   },
   contact({ deals, activities }: { deals: number; activities: number }): string[] {
     const lines: string[] = [];
     if (deals) lines.push(`Their ${count(deals, "deal")} will be kept, with no main contact.`);
     if (activities) {
-      lines.push(`Their ${count(activities, "activity", "activities")} will be kept, but won't show on any timeline.`);
+      lines.push(
+        `Their ${count(activities, "activity", "activities")} will be kept, but won't show on any timeline.`,
+      );
     }
     return lines.length ? lines : ["No deals or activities are linked to them."];
   },
   deal({ activities, stage_changes }: { activities: number; stage_changes: number }): string[] {
     const lines: string[] = [];
     if (activities) {
-      lines.push(`Its ${count(activities, "activity", "activities")} will be kept, but won't show on any timeline.`);
+      lines.push(
+        `Its ${count(activities, "activity", "activities")} will be kept, but won't show on any timeline.`,
+      );
     }
-    if (stage_changes) lines.push(`Its ${count(stage_changes, "stage change")} will be deleted with it.`);
+    if (stage_changes)
+      lines.push(`Its ${count(stage_changes, "stage change")} will be deleted with it.`);
     return lines.length ? lines : ["No activities are linked to it."];
   },
 };

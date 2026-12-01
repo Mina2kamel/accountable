@@ -29,14 +29,25 @@ function setup() {
   const onEdit = vi.fn();
   const onDelete = vi.fn();
   render(
-    <DataTable rows={ROWS} columns={COLUMNS} noun="thing" label="Things" searchPlaceholder="Search things"
-      onOpen={onOpen} onEdit={onEdit} onDelete={onDelete} />,
+    <DataTable
+      rows={ROWS}
+      columns={COLUMNS}
+      noun="thing"
+      label="Things"
+      searchPlaceholder="Search things"
+      onOpen={onOpen}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />,
   );
   return { onOpen, onEdit, onDelete, user: userEvent.setup() };
 }
 
 const names = () =>
-  screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((r) => within(r).getAllByRole("cell")[0].textContent);
 
 describe("DataTable", () => {
   it("filters as you type, ignoring case (T1)", async () => {

@@ -26,6 +26,7 @@ def names(client, stage: str) -> list[str]:
 
 # ---------- stage rules, through both PATCH and move ----------
 
+
 @pytest.mark.parametrize("path", PATHS)
 def test_probability_resets_on_stage_change(client, make, path):
     deal = make.deal(stage="new", probability=33)
@@ -34,20 +35,28 @@ def test_probability_resets_on_stage_change(client, make, path):
 
 def test_probability_typed_in_the_same_save_is_kept(client, make):
     deal = make.deal(stage="new")
-    assert change_stage(client, deal["id"], "proposal", "patch", probability=65)["probability"] == 65
+    assert (
+        change_stage(client, deal["id"], "proposal", "patch", probability=65)["probability"] == 65
+    )
 
 
 def test_probability_typed_equal_to_the_stored_one_is_kept_on_a_stage_change(client, make):
     deal = make.deal(stage="new", probability=33)
-    assert change_stage(client, deal["id"], "proposal", "patch", probability=33)["probability"] == 33
+    assert (
+        change_stage(client, deal["id"], "proposal", "patch", probability=33)["probability"] == 33
+    )
 
 
 def test_hand_set_probability_is_kept_while_the_stage_stays(client, make):
     deal = make.deal(stage="qualified")
     client.patch(f"/api/deals/{deal['id']}", json={"probability": 40})
-    updated = client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed", "stage": "qualified"}).json()
+    updated = client.patch(
+        f"/api/deals/{deal['id']}", json={"name": "Renamed", "stage": "qualified"}
+    ).json()
     assert updated["probability"] == 40
-    moved = client.post(f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "index": 0}).json()
+    moved = client.post(
+        f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "index": 0}
+    ).json()
     assert moved["probability"] == 40
 
 
@@ -73,18 +82,31 @@ def test_no_entry_when_the_stage_does_not_change(client, make, path):
 @pytest.mark.parametrize("stage", ["won", "lost"])
 @pytest.mark.parametrize(
     ("close", "expected"),
-    [(None, "2026-11-30"), ("2027-01-15", "2026-11-30"), ("2026-11-30", "2026-11-30"), ("2026-10-02", "2026-10-02")],
+    [
+        (None, "2026-11-30"),
+        ("2027-01-15", "2026-11-30"),
+        ("2026-11-30", "2026-11-30"),
+        ("2026-10-02", "2026-10-02"),
+    ],
 )
-def test_won_or_lost_sets_an_empty_or_future_close_date_to_today(client, make, path, stage, close, expected):
+def test_won_or_lost_sets_an_empty_or_future_close_date_to_today(
+    client, make, path, stage, close, expected
+):
     deal = make.deal(stage="negotiation", close_date=close)
     assert change_stage(client, deal["id"], stage, path)["close_date"] == expected
 
 
 def test_close_date_typed_in_the_same_save_follows_the_same_rule(client, make):
     deal = make.deal(stage="negotiation")
-    assert change_stage(client, deal["id"], "won", "patch", close_date="2026-11-10")["close_date"] == "2026-11-10"
+    assert (
+        change_stage(client, deal["id"], "won", "patch", close_date="2026-11-10")["close_date"]
+        == "2026-11-10"
+    )
     other = make.deal(stage="negotiation")
-    assert change_stage(client, other["id"], "won", "patch", close_date="2026-12-10")["close_date"] == "2026-11-30"
+    assert (
+        change_stage(client, other["id"], "won", "patch", close_date="2026-12-10")["close_date"]
+        == "2026-11-30"
+    )
 
 
 def test_open_stages_leave_the_close_date_alone(client, make):
@@ -105,6 +127,7 @@ def test_form_stage_change_puts_the_deal_at_the_top_of_the_new_column(client, ma
 
 # ---------- move and renumber ----------
 
+
 def setup_board(make) -> dict[str, dict]:
     """Proposal column A, B, C, D top to bottom; Negotiation X, Y."""
     deals = {}
@@ -123,7 +146,9 @@ def move(client, deal: dict, stage: str, index: int) -> dict:
 
 def assert_positions(client):
     for stage in pipeline.STAGES:
-        assert [d["position"] for d in column(client, stage)] == list(range(len(column(client, stage))))
+        assert [d["position"] for d in column(client, stage)] == list(
+            range(len(column(client, stage)))
+        )
 
 
 def test_move_within_a_column_down_and_up(client, make):
@@ -141,7 +166,9 @@ def test_move_within_a_column_keeps_the_timeline_empty(client, make):
     assert move(client, deals["B"], "proposal", 3)["timeline"] == []
 
 
-@pytest.mark.parametrize(("index", "expected"), [(0, ["B", "X", "Y"]), (1, ["X", "B", "Y"]), (2, ["X", "Y", "B"])])
+@pytest.mark.parametrize(
+    ("index", "expected"), [(0, ["B", "X", "Y"]), (1, ["X", "B", "Y"]), (2, ["X", "Y", "B"])]
+)
 def test_move_to_another_column_at_top_middle_and_end(client, make, index, expected):
     deals = setup_board(make)
     moved = move(client, deals["B"], "negotiation", index)
@@ -170,8 +197,18 @@ def test_move_to_an_empty_column(client, make):
 
 def test_bad_move_is_refused(client, make):
     deals = setup_board(make)
-    assert client.post(f"/api/deals/{deals['A']['id']}/move", json={"stage": "maybe", "index": 0}).status_code == 422
-    assert client.post(f"/api/deals/{deals['A']['id']}/move", json={"stage": "won", "index": -1}).status_code == 422
+    assert (
+        client.post(
+            f"/api/deals/{deals['A']['id']}/move", json={"stage": "maybe", "index": 0}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"/api/deals/{deals['A']['id']}/move", json={"stage": "won", "index": -1}
+        ).status_code
+        == 422
+    )
     assert client.post("/api/deals/999/move", json={"stage": "won", "index": 0}).status_code == 404
 
 

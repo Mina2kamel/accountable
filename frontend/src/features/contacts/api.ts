@@ -36,17 +36,25 @@ export interface ContactImpact {
   activities: number;
 }
 
-export const useContacts = () => useQuery({ queryKey: ["contacts"], queryFn: () => api.get<Contact[]>("/contacts") });
+export const useContacts = () =>
+  useQuery({ queryKey: ["contacts"], queryFn: () => api.get<Contact[]>("/contacts") });
 
 export const useContact = (id: number) =>
   useQuery({ queryKey: ["contact", id], queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
 
-export const contactImpact = (id: number) => api.get<ContactImpact>(`/contacts/${id}/delete-impact`);
+export const contactImpact = (id: number) =>
+  api.get<ContactImpact>(`/contacts/${id}/delete-impact`);
 
-export const useCreateContact = () => useSave((body: ContactInput) => api.post<ContactDetail>("/contacts", body));
+export const useCreateContact = () =>
+  useSave((body: ContactInput) => api.post<ContactDetail>("/contacts", body));
 
 export const useUpdateContact = () =>
   useSave(({ id, body }: { id: number; body: Partial<ContactInput> }) =>
-    api.patch<ContactDetail>(`/contacts/${id}`, body));
+    api.patch<ContactDetail>(`/contacts/${id}`, body),
+  );
 
-export const useDeleteContact = () => useSave((id: number) => api.delete(`/contacts/${id}`), (id) => ["contact", id]);
+export const useDeleteContact = () =>
+  useSave(
+    (id: number) => api.delete(`/contacts/${id}`),
+    (id) => ["contact", id],
+  );

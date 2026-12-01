@@ -55,45 +55,73 @@ export function DashboardPage() {
       </PageBand>
       <main className="main">
         <LoadState isPending={query.isPending} error={query.error}>
-          {() => data && (
-            <>
-              <section className="grid g-8-4">
-                <Panel title={<div><h2>Revenue won</h2><p className="muted">USD per month, last 6 months</p></div>}
-                  label="Revenue won" className="panel-fill">
-                  <RevenueChart months={data.months} />
-                  <MonthStrip months={data.months} />
-                </Panel>
-                <Panel title="Follow-ups" label="Follow-ups"
-                  aside={<span className="muted">{overdue} overdue · {followUps.length - overdue} upcoming</span>}>
-                  <FollowUps items={followUps} onDone={markDone} />
-                </Panel>
-              </section>
-              <section className="grid g-dash-3">
-                <Panel title="Sales funnel" label="Sales funnel"
-                  aside={<span className="muted">USD · deals from the last 6 months</span>}>
-                  <Funnel data={data.funnel} />
-                </Panel>
-                <Panel title="Won and lost" label="Won and lost" aside={
-                  <span className="legend">
-                    <i style={{ background: "var(--green)" }} />Won
-                    <i style={{ background: "var(--raspberry)" }} />Lost
-                  </span>
-                }>
-                  <WonLostChart months={data.months} />
-                  <div className="winrate" data-testid="win-rate">
-                    <WinRateRing rate={data.win_rate.rate} />
-                    <div>
-                      <p style={{ fontWeight: 600 }}>Win rate</p>
-                      <p className="muted">{data.win_rate.won} won, {data.win_rate.lost} lost in 6 months</p>
+          {() =>
+            data && (
+              <>
+                <section className="grid g-8-4">
+                  <Panel
+                    title={
+                      <div>
+                        <h2>Revenue won</h2>
+                        <p className="muted">USD per month, last 6 months</p>
+                      </div>
+                    }
+                    label="Revenue won"
+                    className="panel-fill"
+                  >
+                    <RevenueChart months={data.months} />
+                    <MonthStrip months={data.months} />
+                  </Panel>
+                  <Panel
+                    title="Follow-ups"
+                    label="Follow-ups"
+                    aside={
+                      <span className="muted">
+                        {overdue} overdue · {followUps.length - overdue} upcoming
+                      </span>
+                    }
+                  >
+                    <FollowUps items={followUps} onDone={markDone} />
+                  </Panel>
+                </section>
+                <section className="grid g-dash-3">
+                  <Panel
+                    title="Sales funnel"
+                    label="Sales funnel"
+                    aside={<span className="muted">USD · deals from the last 6 months</span>}
+                  >
+                    <Funnel data={data.funnel} />
+                  </Panel>
+                  <Panel
+                    title="Won and lost"
+                    label="Won and lost"
+                    aside={
+                      <span className="legend">
+                        <i style={{ background: "var(--green)" }} />
+                        Won
+                        <i style={{ background: "var(--raspberry)" }} />
+                        Lost
+                      </span>
+                    }
+                  >
+                    <WonLostChart months={data.months} />
+                    <div className="winrate" data-testid="win-rate">
+                      <WinRateRing rate={data.win_rate.rate} />
+                      <div>
+                        <p style={{ fontWeight: 600 }}>Win rate</p>
+                        <p className="muted">
+                          {data.win_rate.won} won, {data.win_rate.lost} lost in 6 months
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </Panel>
-                <Panel title="Recent activity" label="Recent activity">
-                  <RecentActivity entries={data.recent} />
-                </Panel>
-              </section>
-            </>
-          )}
+                  </Panel>
+                  <Panel title="Recent activity" label="Recent activity">
+                    <RecentActivity entries={data.recent} />
+                  </Panel>
+                </section>
+              </>
+            )
+          }
         </LoadState>
       </main>
     </>

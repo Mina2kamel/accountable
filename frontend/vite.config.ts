@@ -13,7 +13,9 @@ function announce(): Plugin {
         const address = server.httpServer?.address();
         const port = typeof address === "object" && address ? address.port : 5173;
         setTimeout(() => {
-          console.log(`\n  Accountable is running. Open http://localhost:${port} in your browser.\n`);
+          console.log(
+            `\n  Accountable is running. Open http://localhost:${port} in your browser.\n`,
+          );
         }, 50);
       });
     },
@@ -31,5 +33,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      reporter: ["text-summary"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

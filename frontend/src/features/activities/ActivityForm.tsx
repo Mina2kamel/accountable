@@ -44,7 +44,13 @@ function initial(a?: TimelineEntry): Values {
 export function ActivityForm({ open, onOpenChange, target, activity }: ActivityFormProps) {
   const log = useLogActivity();
   const update = useUpdateActivity();
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: initial(activity),
   });
@@ -58,7 +64,8 @@ export function ActivityForm({ open, onOpenChange, target, activity }: ActivityF
     const body = {
       kind: values.kind,
       description: values.description.trim(),
-      occurred_at: values.occurred_at.length === 16 ? `${values.occurred_at}:00` : values.occurred_at,
+      occurred_at:
+        values.occurred_at.length === 16 ? `${values.occurred_at}:00` : values.occurred_at,
       follow_up_date: values.follow_up_date || null,
     };
     try {
@@ -72,10 +79,18 @@ export function ActivityForm({ open, onOpenChange, target, activity }: ActivityF
   });
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={activity ? "Edit activity" : "Log activity"}
-      onSubmit={submit} saving={log.isPending || update.isPending}>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={activity ? "Edit activity" : "Log activity"}
+      onSubmit={submit}
+      saving={log.isPending || update.isPending}
+      initialFocus="activity-description"
+    >
       <div className="field">
-        <span className="label" id="activity-kind-label">Type</span>
+        <span className="label" id="activity-kind-label">
+          Type
+        </span>
         <div className="segmented" role="radiogroup" aria-labelledby="activity-kind-label">
           {KINDS.map((k) => (
             <label key={k.key}>
@@ -85,14 +100,32 @@ export function ActivityForm({ open, onOpenChange, target, activity }: ActivityF
           ))}
         </div>
       </div>
-      <Field label="Description" htmlFor="activity-description" required error={errors.description?.message}>
-        <textarea id="activity-description" autoFocus aria-invalid={!!errors.description} {...register("description")} />
+      <Field
+        label="Description"
+        htmlFor="activity-description"
+        required
+        error={errors.description?.message}
+      >
+        <textarea
+          id="activity-description"
+          aria-invalid={!!errors.description}
+          {...register("description")}
+        />
       </Field>
       <div className="field-row">
-        <Field label="When it happened" htmlFor="activity-when" required error={errors.occurred_at?.message}>
+        <Field
+          label="When it happened"
+          htmlFor="activity-when"
+          required
+          error={errors.occurred_at?.message}
+        >
           <input id="activity-when" type="datetime-local" {...register("occurred_at")} />
         </Field>
-        <Field label="Follow-up date" htmlFor="activity-follow-up" hint="Shows on the dashboard until done">
+        <Field
+          label="Follow-up date"
+          htmlFor="activity-follow-up"
+          hint="Shows on the dashboard until done"
+        >
           <input id="activity-follow-up" type="date" {...register("follow_up_date")} />
         </Field>
       </div>

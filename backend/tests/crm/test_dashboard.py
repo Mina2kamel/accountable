@@ -60,7 +60,11 @@ def test_funnel_only_counts_deals_created_in_the_last_6_months(client, make):
     old = make.deal("Old", stage="new", value=500)
     make.deal("Fresh", stage="new", value=100)
     with client.app.state.engine.begin() as conn:
-        conn.execute(update(deals).where(deals.c.id == old["id"]).values(created_at=datetime(2026, 5, 31, 23, 0)))
+        conn.execute(
+            update(deals)
+            .where(deals.c.id == old["id"])
+            .values(created_at=datetime(2026, 5, 31, 23, 0))
+        )
     funnel = client.get("/api/dashboard").json()["funnel"]
     assert funnel[0] == {"stage": "new", "value": 100, "count": 1}
 
@@ -78,7 +82,9 @@ def test_recent_is_the_latest_10_with_unlinked_ones_marked(client, make):
     person = make.contact("Gone")
     keep = make.contact("Kept")
     for day in range(1, 13):
-        make.activity(f"Call {day}", contact_id=keep["id"], occurred_at=f"2026-11-{day:02d}T09:00:00")
+        make.activity(
+            f"Call {day}", contact_id=keep["id"], occurred_at=f"2026-11-{day:02d}T09:00:00"
+        )
     make.activity("Orphan", contact_id=person["id"], occurred_at="2026-11-20T09:00:00")
     client.delete(f"/api/contacts/{person['id']}")
 
@@ -107,7 +113,9 @@ def test_follow_ups_overdue_first_then_soonest_with_unlinked_ones(client, make):
     deal = make.deal("Shop", organization_id=org["id"])
     make.activity("Later", contact_id=person["id"], follow_up_date="2026-12-02")
     make.activity("Five days late", deal_id=deal["id"], follow_up_date="2026-11-25")
-    make.activity("Done already", contact_id=person["id"], follow_up_date="2026-11-28", follow_up_done=True)
+    make.activity(
+        "Done already", contact_id=person["id"], follow_up_date="2026-11-28", follow_up_done=True
+    )
     make.activity("Yesterday", contact_id=person["id"], follow_up_date="2026-11-29")
     make.activity("Orphan", contact_id=gone["id"], follow_up_date="2026-12-01")
     make.activity("No follow-up", contact_id=person["id"])

@@ -1,5 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import type { KeyboardEvent } from "react";
 
 import { formatDate } from "../../shared/lib/dates";
 import { formatMoney } from "../../shared/lib/money";
@@ -10,7 +11,10 @@ import type { Deal } from "../deals/api";
 /** "Harbor & Finch Legal" gives "HF"; a deal with no organization uses its own name. */
 export function initials(name: string): string {
   const words = name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w));
-  return words.slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  return words
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
 }
 
 export const cardId = (dealId: number) => `deal-${dealId}`;
@@ -41,7 +45,9 @@ export function CardBody({ deal }: CardBodyProps) {
         <i style={{ width: `${deal.probability}%`, background: stage.color }} />
       </div>
       <div className="row">
-        <span className="date">{deal.close_date ? `Close ${formatDate(deal.close_date)}` : "No close date"}</span>
+        <span className="date">
+          {deal.close_date ? `Close ${formatDate(deal.close_date)}` : "No close date"}
+        </span>
         <LateBadge late={deal.late} />
       </div>
     </>
@@ -54,11 +60,20 @@ interface DealCardProps {
 }
 
 export function DealCard({ deal, onOpen }: DealCardProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: cardId(deal.id) });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: cardId(deal.id),
+  });
   const style = { transform: CSS.Translate.toString(transform), transition };
-  const classes = ["card", deal.late ? "is-late" : "", isDragging ? "slot" : ""].filter(Boolean).join(" ");
+  const classes = ["card", deal.late ? "is-late" : "", isDragging ? "slot" : ""]
+    .filter(Boolean)
+    .join(" ");
+  // dnd-kit picks the card up with Space (see Board's keyboard sensor); Enter opens it, like a click.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    listeners?.onKeyDown?.(event);
+    if (event.key === "Enter" && !isDragging) onOpen(deal);
+  };
   return (
-    <article
+    <div
       ref={setNodeRef}
       style={style}
       className={classes}
@@ -66,9 +81,12 @@ export function DealCard({ deal, onOpen }: DealCardProps) {
       aria-label={`${deal.name}, ${formatMoney(deal.value)}, ${deal.probability}%${deal.late ? ", late" : ""}`}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
+      onKeyDown={onKeyDown}
       onClick={() => onOpen(deal)}
     >
       <CardBody deal={deal} />
-    </article>
+    </div>
   );
 }

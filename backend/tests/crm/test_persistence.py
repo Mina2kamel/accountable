@@ -25,9 +25,8 @@ def test_a_failed_first_seed_leaves_no_file_so_the_next_start_seeds_again(db_fil
         raise RuntimeError("seed failed")
 
     monkeypatch.setattr(main, "seed", broken_seed)
-    with pytest.raises(RuntimeError):
-        with TestClient(main.create_app(db_file)):
-            pass
+    with pytest.raises(RuntimeError), TestClient(main.create_app(db_file)):
+        pass
     assert not db_file.exists()
 
     monkeypatch.undo()

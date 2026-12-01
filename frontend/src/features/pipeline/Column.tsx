@@ -24,16 +24,26 @@ export function Column({ stage, deals, highlight, onAdd, onOpen }: ColumnProps) 
   const sum = totals(deals);
   const open = isOpen(stage);
   return (
-    <section className={`col ${highlight ? "over" : ""} ${open ? "" : "closed"}`} aria-label={`${info.name} column`}
-      data-stage={stage}>
+    <section
+      className={`col ${highlight ? "over" : ""} ${open ? "" : "closed"}`}
+      aria-label={`${info.name} column`}
+      data-stage={stage}
+    >
       <header className="ch">
         <span className="t">
           <i className="sw" style={{ background: info.color }} aria-hidden />
           {info.name}
-          <span className="cnt" data-testid="column-count">{sum.count}</span>
+          <span className="cnt" data-testid="column-count">
+            {sum.count}
+          </span>
         </span>
-        <button type="button" className="plus" aria-label={`Add a deal at ${info.name}`} title={`Add a deal at ${info.name}`}
-          onClick={() => onAdd(stage)}>
+        <button
+          type="button"
+          className="plus"
+          aria-label={`Add a deal at ${info.name}`}
+          title={`Add a deal at ${info.name}`}
+          onClick={() => onAdd(stage)}
+        >
           <Plus size={15} />
         </button>
       </header>
@@ -41,7 +51,11 @@ export function Column({ stage, deals, highlight, onAdd, onOpen }: ColumnProps) 
         <b>{formatMoney(sum.value)}</b>
         {open ? `${formatMoney(sum.expected)} expected` : "Last 6 months"}
       </div>
-      <SortableContext id={columnId(stage)} items={deals.map((d) => cardId(d.id))} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        id={columnId(stage)}
+        items={deals.map((d) => cardId(d.id))}
+        strategy={verticalListSortingStrategy}
+      >
         <div ref={setNodeRef} className="cards">
           {deals.map((d) => (
             <DealCard key={d.id} deal={d} onOpen={onOpen} />

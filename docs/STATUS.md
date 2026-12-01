@@ -60,6 +60,20 @@ A review of the `mvp` branch against `main`, following `docs/REVIEW.md`, found n
 
 The docs are set up for changes after the MVP. `docs/spec.md` now describes the whole product as it stands, including what the review fixes changed, and is the first thing to read. Each change gets a folder `docs/changes/<branch name>/` with its `intent.md` and `plan.md`; the MVP's are in `docs/changes/mvp/`. `docs/REVIEW.md` now flags code the spec doesn't describe. No code changed.
 
+## Checks (2026-12-01, `harness` branch)
+
+`npm run check` runs every check and fails if any fails, with a summary at the end: Prettier and ruff format; ESLint (recommended TypeScript, React Hooks and jsx-a11y rules) and ruff check; cyclomatic complexity at most 15 (ESLint `complexity`, ruff `C901`); tsc and ty; gitleaks over the git history and the files, allowing the git-ignored `.env`; and `npm test` with at least 80% unit test coverage on each side. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting. All pass.
+
+What the checks found, and the fixes (no rule weakened):
+
+- **Formatting:** the frontend, end-to-end tests and backend reformatted (Prettier at 100 columns, ruff format at 100).
+- **ruff** (0.17's wider default rules): FastAPI routes now take `conn: Conn`, an `Annotated` dependency in `core/db.py`, instead of `Depends()` in a default (B008); `itertools.pairwise`; sorted imports; an explicit `check=False`; unused `noqa` comments removed.
+- **ty:** new rows' ids come from `insert_row()` in `crm/common.py` (`RETURNING id`), not the optional `inserted_primary_key`; the dashboard's month and funnel totals are kept as typed counters, not mixed-type dicts; two `_read` helpers raise 404 directly.
+- **ESLint:** `DealForm` splits its initial values in two (complexity 16) and reads its "probability typed" ref only in event handlers (React Hooks `refs` rule); the organizations total no longer recomputes every render; the search select names the popup it controls (`aria-controls`).
+- **Accessibility (jsx-a11y):** `autoFocus` is gone. Dialogs already focus their first field; the activity form passes `initialFocus` so Description still gets focus. Pipeline cards are now a `div` with `role="button"`. **Behaviour change:** Enter on a focused card opens its deal (before, Enter started a drag, so a card couldn't be opened from the keyboard). Space still picks up and drops. `docs/spec.md` P6 says so.
+- **Coverage:** backend 98%. Frontend was 46%; new unit tests for every page, the app shell, the pipeline's drag logic and the API client bring it to about 91% of lines (86% of branches). Test data builders are in `frontend/src/test/data.ts`; `renderApp(path)` renders the whole app at an address.
+- **Tooling notes:** typescript-eslint can't use TypeScript 7, so the repo root installs TypeScript 6 for ESLint only; the frontend's `tsc` is still 7. ESLint is 9 because jsx-a11y doesn't support 10 yet. gitleaks isn't an npm or Python package, so `scripts/gitleaks.mjs` downloads the official 8.30.1 release once, checks its SHA-256, and keeps it in `node_modules/.cache`. It fails if `.env` exists and git doesn't ignore it.
+
 ## Before building
 
 - The MVP's intent and plan (now in `docs/changes/mvp/`), `docs/spec.md` (12 agreed decisions) and mockups A to D with D chosen were written and agreed before any code. The code layout groups by business area: backend `core/` and `crm/`, frontend `shared/` and `features/<area>/`.

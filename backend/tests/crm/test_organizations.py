@@ -11,7 +11,9 @@ def test_create_read_update_delete(client, make):
     assert [d["name"] for d in read["deals"]] == ["Shop fit-out"]
     assert read["deals"][0]["expected_revenue"] == 500
 
-    updated = client.patch(f"/api/organizations/{org['id']}", json={"industry": "Hospitality", "notes": ""}).json()
+    updated = client.patch(
+        f"/api/organizations/{org['id']}", json={"industry": "Hospitality", "notes": ""}
+    ).json()
     assert updated["industry"] == "Hospitality"
     assert updated["notes"] is None
     assert updated["name"] == "Acme Ltd"

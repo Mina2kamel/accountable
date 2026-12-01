@@ -27,7 +27,13 @@ export interface LinkedDeal {
 }
 
 export interface OrganizationDetail extends Organization {
-  contacts: { id: number; name: string; job_title: string | null; email: string | null; status: Status }[];
+  contacts: {
+    id: number;
+    name: string;
+    job_title: string | null;
+    email: string | null;
+    status: Status;
+  }[];
   deals: LinkedDeal[];
 }
 
@@ -44,22 +50,33 @@ export interface OrganizationImpact {
 }
 
 export const useOrganizations = () =>
-  useQuery({ queryKey: ["organizations"], queryFn: () => api.get<Organization[]>("/organizations") });
+  useQuery({
+    queryKey: ["organizations"],
+    queryFn: () => api.get<Organization[]>("/organizations"),
+  });
 
 export const useOrganization = (id: number) =>
-  useQuery({ queryKey: ["organization", id], queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
+  useQuery({
+    queryKey: ["organization", id],
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+  });
 
-export const organizationImpact = (id: number) => api.get<OrganizationImpact>(`/organizations/${id}/delete-impact`);
+export const organizationImpact = (id: number) =>
+  api.get<OrganizationImpact>(`/organizations/${id}/delete-impact`);
 
 export const useCreateOrganization = () =>
   useSave((body: OrganizationInput) => api.post<OrganizationDetail>("/organizations", body));
 
 export const useUpdateOrganization = () =>
   useSave(({ id, body }: { id: number; body: Partial<OrganizationInput> }) =>
-    api.patch<OrganizationDetail>(`/organizations/${id}`, body));
+    api.patch<OrganizationDetail>(`/organizations/${id}`, body),
+  );
 
 export const useDeleteOrganization = () =>
-  useSave((id: number) => api.delete(`/organizations/${id}`), (id) => ["organization", id]);
+  useSave(
+    (id: number) => api.delete(`/organizations/${id}`),
+    (id) => ["organization", id],
+  );
 
 /** Website as a link, adding https:// when it's missing (V3). */
 export function websiteHref(website: string): string {

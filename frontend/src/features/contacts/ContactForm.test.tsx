@@ -21,13 +21,17 @@ describe("ContactForm", () => {
     await userEvent.type(screen.getByLabelText(/Name/), "Ada Lane");
     await userEvent.type(screen.getByLabelText("Email"), "ada@nowhere");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Enter an email address like name@example.com")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Enter an email address like name@example.com"),
+    ).toBeInTheDocument();
     expect(writes(api)).toHaveLength(0);
   });
 
   it("saves a lead by default, with the organization it was added from", async () => {
     const api = fakeApi((method, _path, body) =>
-      method === "POST" ? { id: 5, ...(body as object) } : [{ id: 3, name: "Acme", industry: null }],
+      method === "POST"
+        ? { id: 5, ...(body as object) }
+        : [{ id: 3, name: "Acme", industry: null }],
     );
     const onOpenChange = vi.fn();
     renderWithProviders(<ContactForm open onOpenChange={onOpenChange} organizationId={3} />);
@@ -37,7 +41,12 @@ describe("ContactForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(JSON.parse(String(writes(api)[0][1]!.body))).toEqual({
-      name: "Ada Lane", email: "ada@acme.com", phone: null, job_title: null, organization_id: 3, status: "lead",
+      name: "Ada Lane",
+      email: "ada@acme.com",
+      phone: null,
+      job_title: null,
+      organization_id: 3,
+      status: "lead",
     });
   });
 });

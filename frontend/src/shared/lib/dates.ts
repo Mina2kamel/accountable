@@ -3,14 +3,25 @@
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG_MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** "2026-12-12" or a Date to a local Date at midnight. */
 export function parseDate(value: string | Date): Date {
-  if (value instanceof Date) return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  if (value instanceof Date)
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
   const [y, m, d] = value.slice(0, 10).split("-").map(Number);
   return new Date(y, m - 1, d);
 }
@@ -68,7 +79,9 @@ export function formatWhen(value: string, now: Date = new Date()): string {
   if (diff === 0) return `Today, ${time}`;
   if (diff === 1) return `Yesterday, ${time}`;
   const day = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-  return d.getFullYear() === now.getFullYear() ? `${day}, ${time}` : `${day} ${d.getFullYear()}, ${time}`;
+  return d.getFullYear() === now.getFullYear()
+    ? `${day}, ${time}`
+    : `${day} ${d.getFullYear()}, ${time}`;
 }
 
 /** Days until a due date: "7 days overdue", "1 day overdue", "Today", "Tomorrow", "In 3 days". */

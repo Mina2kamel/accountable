@@ -7,24 +7,49 @@ interface FormDialogProps {
   title: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
   saving?: boolean;
+  /** The id of the field to focus on open; otherwise the first field gets focus. */
+  initialFocus?: string;
   children: ReactNode;
 }
 
 /** A form in a dialog over the page, with Save and Cancel. */
-export function FormDialog({ open, onOpenChange, title, onSubmit, saving, children }: FormDialogProps) {
+export function FormDialog({
+  open,
+  onOpenChange,
+  title,
+  onSubmit,
+  saving,
+  initialFocus,
+  children,
+}: FormDialogProps) {
+  const focusField = (event: Event) => {
+    const field = initialFocus ? document.getElementById(initialFocus) : null;
+    if (field) {
+      event.preventDefault();
+      field.focus();
+    }
+  };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
-        <Dialog.Content className="dialog" aria-describedby={undefined}>
+        <Dialog.Content
+          className="dialog"
+          aria-describedby={undefined}
+          onOpenAutoFocus={focusField}
+        >
           <Dialog.Title className="dialog-title">{title}</Dialog.Title>
           <form onSubmit={onSubmit} noValidate>
             <div className="dialog-body">{children}</div>
             <div className="dialog-actions">
               <Dialog.Close asChild>
-                <button type="button" className="btn btn-quiet">Cancel</button>
+                <button type="button" className="btn btn-quiet">
+                  Cancel
+                </button>
               </Dialog.Close>
-              <button type="submit" className="btn" disabled={saving}>Save</button>
+              <button type="submit" className="btn" disabled={saving}>
+                Save
+              </button>
             </div>
           </form>
         </Dialog.Content>
@@ -48,11 +73,18 @@ export function Field({ label, htmlFor, required, error, hint, children }: Field
     <div className="field" data-invalid={error ? "true" : undefined}>
       <label htmlFor={htmlFor}>
         {label}
-        {required && <span className="req" aria-hidden> *</span>}
+        {required && (
+          <span className="req" aria-hidden>
+            {" "}
+            *
+          </span>
+        )}
       </label>
       {children}
       {error ? (
-        <p className="field-error" id={`${htmlFor}-error`} role="alert">{error}</p>
+        <p className="field-error" id={`${htmlFor}-error`} role="alert">
+          {error}
+        </p>
       ) : (
         hint && <p className="field-hint">{hint}</p>
       )}

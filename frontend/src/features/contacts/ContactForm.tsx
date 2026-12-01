@@ -13,7 +13,13 @@ import { useCreateContact, useUpdateContact, type Contact, type ContactDetail } 
 
 const schema = z.object({
   name: z.string().trim().min(1, "Enter the contact's name"),
-  email: z.string().trim().refine((v) => v === "" || EMAIL_PATTERN.test(v), "Enter an email address like name@example.com"),
+  email: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || EMAIL_PATTERN.test(v),
+      "Enter an email address like name@example.com",
+    ),
   phone: z.string(),
   job_title: z.string(),
   organization_id: z.number().nullable(),
@@ -24,7 +30,10 @@ type Values = z.infer<typeof schema>;
 interface ContactFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  contact?: Pick<Contact, "id" | "name" | "email" | "phone" | "job_title" | "organization_id" | "status">;
+  contact?: Pick<
+    Contact,
+    "id" | "name" | "email" | "phone" | "job_title" | "organization_id" | "status"
+  >;
   /** For a new contact added from an organization's page. */
   organizationId?: number;
   onSaved?: (contact: ContactDetail) => void;
@@ -41,11 +50,24 @@ function initial(c?: ContactFormProps["contact"], organizationId?: number): Valu
   };
 }
 
-export function ContactForm({ open, onOpenChange, contact, organizationId, onSaved }: ContactFormProps) {
+export function ContactForm({
+  open,
+  onOpenChange,
+  contact,
+  organizationId,
+  onSaved,
+}: ContactFormProps) {
   const create = useCreateContact();
   const update = useUpdateContact();
   const organizations = useOrganizations();
-  const { register, handleSubmit, reset, setError, control, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    control,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: initial(contact, organizationId),
   });
@@ -65,7 +87,9 @@ export function ContactForm({ open, onOpenChange, contact, organizationId, onSav
       status: values.status,
     };
     try {
-      const saved = contact ? await update.mutateAsync({ id: contact.id, body }) : await create.mutateAsync(body);
+      const saved = contact
+        ? await update.mutateAsync({ id: contact.id, body })
+        : await create.mutateAsync(body);
       toast.success("Contact saved");
       onOpenChange(false);
       onSaved?.(saved);
@@ -74,17 +98,31 @@ export function ContactForm({ open, onOpenChange, contact, organizationId, onSav
     }
   });
 
-  const orgOptions = (organizations.data ?? []).map((o) => ({ value: o.id, label: o.name, hint: o.industry ?? undefined }));
+  const orgOptions = (organizations.data ?? []).map((o) => ({
+    value: o.id,
+    label: o.name,
+    hint: o.industry ?? undefined,
+  }));
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={contact ? "Edit contact" : "New contact"}
-      onSubmit={submit} saving={create.isPending || update.isPending}>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={contact ? "Edit contact" : "New contact"}
+      onSubmit={submit}
+      saving={create.isPending || update.isPending}
+    >
       <Field label="Name" htmlFor="contact-name" required error={errors.name?.message}>
-        <input id="contact-name" autoFocus aria-invalid={!!errors.name} {...register("name")} />
+        <input id="contact-name" aria-invalid={!!errors.name} {...register("name")} />
       </Field>
       <div className="field-row">
         <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
-          <input id="contact-email" type="email" aria-invalid={!!errors.email} {...register("email")} />
+          <input
+            id="contact-email"
+            type="email"
+            aria-invalid={!!errors.email}
+            {...register("email")}
+          />
         </Field>
         <Field label="Phone" htmlFor="contact-phone">
           <input id="contact-phone" type="tel" {...register("phone")} />
@@ -95,19 +133,39 @@ export function ContactForm({ open, onOpenChange, contact, organizationId, onSav
           <input id="contact-job" {...register("job_title")} />
         </Field>
         <Field label="Organization" htmlFor="contact-org" error={errors.organization_id?.message}>
-          <Controller control={control} name="organization_id" render={({ field }) => (
-            <SearchSelect id="contact-org" value={field.value} onChange={field.onChange} options={orgOptions}
-              placeholder="Choose an organization" noneLabel="No organization" />
-          )} />
+          <Controller
+            control={control}
+            name="organization_id"
+            render={({ field }) => (
+              <SearchSelect
+                id="contact-org"
+                value={field.value}
+                onChange={field.onChange}
+                options={orgOptions}
+                placeholder="Choose an organization"
+                noneLabel="No organization"
+              />
+            )}
+          />
         </Field>
       </div>
       <div className="field">
-        <span className="label" id="contact-status-label">Status</span>
+        <span className="label" id="contact-status-label">
+          Status
+        </span>
         <div className="segmented" role="radiogroup" aria-labelledby="contact-status-label">
           {STATUSES.map((s) => (
             <label key={s.key}>
               <input type="radio" value={s.key} {...register("status")} />
-              <i style={{ width: 8, height: 8, borderRadius: 4, background: s.color, display: "inline-block" }} />
+              <i
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 4,
+                  background: s.color,
+                  display: "inline-block",
+                }}
+              />
               {s.name}
             </label>
           ))}

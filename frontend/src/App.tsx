@@ -25,12 +25,17 @@ function NotFound() {
   return (
     <>
       <PageBand>
-        <div className="band-row"><h1>Page not found</h1></div>
+        <div className="band-row">
+          <h1>Page not found</h1>
+        </div>
       </PageBand>
       <main className="main">
         <Panel>
           <p>
-            There's nothing here. <Link className="link" to="/">Go to the dashboard</Link>
+            There's nothing here.{" "}
+            <Link className="link" to="/">
+              Go to the dashboard
+            </Link>
           </p>
         </Panel>
       </main>
