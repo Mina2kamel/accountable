@@ -19,6 +19,11 @@ Update `docs/STATUS.md` when you finish a piece of work. When a change alters wh
 - Run `npm run check` before saying a piece of work is done, and fix what it finds without weakening any rule. If a rule doesn't suit, ask first.
 - `npm run check:quick` skips the end-to-end tests, for quick feedback while working. `npm run format` fixes the formatting.
 
+## Hooks
+
+- **Git pre-commit (lefthook, `lefthook.yml`):** formats the staged files and re-stages them, then runs lint, types and gitleaks on the staged changes. No tests. `npm install` installs it.
+- **Claude Code (`.claude/settings.json`, scripts in `.claude/hooks/`):** when you finish a turn, `npm run check:quick` runs. If it fails, you get the failing output back once to fix, and your next stop is let through. Any edit to `.env` is blocked, and so is any shell command that names `.env`. Don't work around it; ask the user.
+
 ## Testing
 
 - `npm test` runs every test (backend pytest, frontend Vitest, end-to-end Playwright in installed Chrome) and fails if any test fails. The end-to-end tests start the app themselves on their own ports and database, so nothing else needs to be running.

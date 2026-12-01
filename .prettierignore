@@ -13,5 +13,6 @@ test-results/
 playwright-report/
 package-lock.json
 uv.lock
-.claude/
+.claude/*
+!.claude/hooks/
 .mcp.json

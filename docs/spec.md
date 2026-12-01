@@ -180,6 +180,8 @@ Code is grouped by business area, not by kind of code. Everything for the CRM li
 ```
 package.json              npm scripts and the frontend workspace
 scripts/                  check.mjs runs every check; gitleaks.mjs fetches and runs gitleaks
+lefthook.yml              git pre-commit hook: format staged files, lint, types, gitleaks
+.claude/hooks/            Claude Code hooks: check:quick on stop, .env protection
 eslint.config.mjs, .prettierrc.json, .gitleaks.toml   lint, format and secret-scan settings
 pyproject.toml, uv.lock   Python project; declares backend/accountable as the package,
                           so uvicorn and pytest work from the repo root on every OS

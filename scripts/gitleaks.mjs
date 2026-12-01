@@ -1,5 +1,6 @@
 // Scans the repo for secrets with gitleaks: every commit in the history, then the files as they are
-// now (including changes not yet committed). Rules and allowances are in .gitleaks.toml.
+// now (including changes not yet committed). With --staged, only the changes staged for commit.
+// Rules and allowances are in .gitleaks.toml.
 //
 // gitleaks is a single program, so this fetches the official release for this computer once,
 // checks it against the release's published SHA-256, and keeps it in node_modules/.cache.
@@ -74,6 +75,14 @@ checkEnvIgnored();
 
 const config = path.join(root, ".gitleaks.toml");
 const common = ["--config", config, "--redact", "--no-banner", "--exit-code", "1"];
+// --staged (the pre-commit hook): only what is about to be committed.
+if (process.argv.includes("--staged")) {
+  if (run(binary, ["git", ...common, "--pre-commit", "--staged", "."]) !== 0) {
+    fail("found possible secrets in the staged changes (listed above)");
+  }
+  console.log(`gitleaks ${VERSION}: no secrets found in the staged changes.`);
+  process.exit(0);
+}
 const history = run(binary, ["git", ...common, "--log-opts=--all", "."]);
 const files = run(binary, ["dir", ...common, "."]);
 if (history !== 0 || files !== 0) fail("found possible secrets (listed above)");

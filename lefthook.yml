@@ -1,0 +1,20 @@
+# Git hooks, installed by `npm install` (lefthook's own install step).
+# pre-commit: format the staged files, then lint, types and secrets. No tests, so it stays quick;
+# `npm run check` runs everything.
+pre-commit:
+  piped: true # stop at the first failure; formatting runs first
+  jobs:
+    - name: format frontend
+      glob: "*.{ts,tsx,js,mjs,cjs,json,css,html,yml,yaml}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format backend
+      glob: "backend/**/*.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run lint
+    - name: types
+      run: npm run typecheck
+    - name: secrets
+      run: node scripts/gitleaks.mjs --staged
