@@ -6,6 +6,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - `docs/spec.md`: read this first. It describes the whole product as it stands today, and it's the authority on what Accountable does
 - `docs/changes/<branch name>/`: one folder per change, holding that change's `intent.md` (what it's for) and `plan.md` (how it's built). Read only the current change's folder, the one named after the branch you're on. The other folders are history; don't read them
+- `docs/STANDARDS.md`: the coding standards every change follows
 - `docs/TECH_STACK.md`: the stack
 - `docs/BRAND.md`: the look, for UI work
 - `docs/STATUS.md`: what's done so far
