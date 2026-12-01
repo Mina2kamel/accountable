@@ -1,8 +1,12 @@
-/* Brand tokens (docs/BRAND.md) and the look of mockup D. */
+/* Brand tokens (docs/BRAND.md) and the look of mockup D.
+   Every color in the app lives here (spec: Color tokens). Light mode is on :root; dark mode
+   overrides the same names under :root[data-theme="dark"]. Nothing else overrides colors. */
 :root {
+  /* Brand palette */
   --green: #06d6a0;
   --green-ink: #048a67;
   --green-pale: #ddf8f0;
+  --green-hover: #05c493;
   --marigold: #ffc145;
   --marigold-ink: #b07a00;
   --coral: #f78c6b;
@@ -11,16 +15,107 @@
   --raspberry: #ef476f;
   --raspberry-ink: #c9264d;
   --raspberry-pale: #fde6eb;
+  --raspberry-hover: #e23a62;
   --midnight: #073b4c;
   --midnight-deep: #04232e;
   --mist: #cdd8db;
-  --page: #f0f4f5;
-  --line: #e6ecee;
-  --muted: rgba(7, 59, 76, 0.6);
-  --faint: rgba(7, 59, 76, 0.45);
 
+  /* Text */
+  --text: var(--midnight);
+  --muted: rgba(7, 59, 76, 0.6);
+  --muted-strong: rgba(7, 59, 76, 0.7);
+  --faint: rgba(7, 59, 76, 0.45);
+  --link: var(--cerulean);
+  --focus: var(--cerulean);
+  /* White text on filled Cerulean and Raspberry pills and buttons */
+  --on-fill: #ffffff;
+  --on-fill-soft: rgba(255, 255, 255, 0.85);
+  --cerulean-fill: var(--cerulean);
+  --raspberry-fill: var(--raspberry);
+
+  /* Surfaces */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --chip: #ffffff;
+  --field: #ffffff;
+  --field-edge: var(--line);
+  --line: #e6ecee;
+  --row-hover: #f6f9fa;
+  --quiet-hover: #e3eaec;
+  --tint-hover: #e6edef;
+  --check-edge: rgba(7, 59, 76, 0.25);
+  --overlay: rgba(4, 35, 46, 0.45);
+  /* Menus and chart tooltips, which can float over a panel of the same color */
+  --float: #ffffff;
+  --card-closed: rgba(255, 255, 255, 0.7);
+  --drop-slot: rgba(6, 214, 160, 0.25);
+
+  /* Toasts (Sonner's light defaults) */
+  --toast-bg: #ffffff;
+  --toast-border: #ededed;
+  --toast-text: #171717;
+
+  /* Top bar and page bands */
+  --bar: var(--midnight);
+  --band-text: var(--mist);
+  --band-strong: #ffffff;
+  --band-hover: rgba(255, 255, 255, 0.08);
+  --band-tick: rgba(6, 214, 160, 0.2);
+  --band-field: rgba(255, 255, 255, 0.1);
+  --band-placeholder: rgba(205, 216, 219, 0.8);
+  --band-btn: rgba(255, 255, 255, 0.12);
+  --band-btn-hover: rgba(255, 255, 255, 0.2);
+  --band-picker-hover: rgba(255, 255, 255, 0.18);
+
+  /* Pipeline stages (Decision 8): fill and the text on it */
+  --stage-new: var(--cerulean-fill);
+  --stage-new-ink: var(--on-fill);
+  --stage-qualified: var(--marigold);
+  --stage-qualified-ink: var(--midnight);
+  --stage-proposal: var(--coral);
+  --stage-proposal-ink: var(--midnight);
+  --stage-negotiation: var(--midnight);
+  --stage-negotiation-ink: var(--on-fill);
+  --stage-won: var(--green);
+  --stage-won-ink: var(--midnight);
+  --stage-lost: var(--raspberry-fill);
+  --stage-lost-ink: var(--on-fill);
+  /* Negotiation in the stage bar, which sits on the Midnight band */
+  --stage-bar-negotiation: #165a70;
+
+  /* Activity kinds: icon fill and the icon on it */
+  --kind-call: var(--green);
+  --kind-call-ink: var(--midnight);
+  --kind-note: var(--marigold);
+  --kind-note-ink: var(--midnight);
+  --kind-email: var(--cerulean);
+  --kind-email-ink: var(--on-fill);
+  --kind-stage: var(--midnight);
+  --kind-stage-ink: var(--on-fill);
+
+  /* Charts */
+  --chart-grid: var(--line);
+  --chart-cursor: rgba(7, 59, 76, 0.04);
+  --chart-cursor-line: #cccccc; /* Recharts' default, so light mode is unchanged */
+  --ring-track: var(--line);
+
+  /* Funnel: darker stage shades for the rim and spout, the hole, sheen, seams and leaders */
+  --funnel-new: #0c6a8a;
+  --funnel-qualified: #e0a62f;
+  --funnel-proposal: #d9734f;
+  --funnel-negotiation: #04232e;
+  --funnel-won: #04a97e;
+  --funnel-hole: #04232e;
+  --funnel-sheen: #ffffff;
+  --funnel-seam: #ffffff;
+  --funnel-leader: #c5d2d6;
+
+  /* Shadows */
   --soft: 0 1px 2px rgba(7, 59, 76, 0.05), 0 8px 24px rgba(7, 59, 76, 0.06);
   --lifted: 0 18px 36px rgba(7, 59, 76, 0.2);
+  --chip-shadow: 0 1px 2px rgba(7, 59, 76, 0.1);
+  --tooltip-shadow: 0 8px 24px rgba(7, 59, 76, 0.15);
+
   --radius-panel: 18px;
   --radius-card: 12px;
   --radius-field: 10px;
@@ -31,4 +126,75 @@
 
   --page-width: 1360px;
   --gutter: 40px;
+}
+
+/* Dark mode (spec: Dark mode). The same names with dark values; set by theme.ts and index.html. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand colors at full brightness or lighter for small text on dark */
+  --green-ink: var(--green);
+  --green-pale: rgba(6, 214, 160, 0.14);
+  --marigold-ink: var(--marigold);
+  --raspberry-ink: #f4668a;
+  --raspberry-pale: #2e0c16;
+  --raspberry-hover: #b01f42;
+
+  /* Text: Sea Mist, with a dimmer Sea Mist for quieter text */
+  --text: var(--mist);
+  --muted: #95a9ae;
+  --muted-strong: #a9bbc0;
+  --faint: #8299a0;
+  --link: #4fb8dc;
+  --focus: #4fb8dc;
+  --on-fill-soft: var(--on-fill);
+  /* Deeper fills so white text on them meets AA */
+  --cerulean-fill: #0c6a8a;
+  --raspberry-fill: #c9264d;
+
+  /* Surfaces: page #04232E, black panels */
+  --page: #04232e;
+  --panel: #000000;
+  --chip: #083d50;
+  --field: #04232e;
+  --field-edge: #6f878e;
+  --line: #12343f;
+  --row-hover: #061c24;
+  --quiet-hover: #0b3a49;
+  --tint-hover: #0b3a49;
+  --check-edge: #6f878e;
+  /* The page color, so a black dialog stands out from the black panels under it */
+  --overlay: rgba(4, 35, 46, 0.8);
+  --float: #0a2c38;
+  --card-closed: rgba(0, 0, 0, 0.55);
+  --drop-slot: rgba(6, 214, 160, 0.22);
+
+  --toast-bg: var(--panel);
+  --toast-border: var(--line);
+  --toast-text: var(--text);
+
+  /* Top bar and bands: a lifted Midnight, to stand apart from the page */
+  --bar: #0b4f66;
+
+  /* Negotiation's Midnight would vanish on black: Sea Mist with Midnight text */
+  --stage-negotiation: var(--mist);
+  --stage-negotiation-ink: var(--midnight);
+  --stage-bar-negotiation: var(--mist);
+  --kind-email: var(--cerulean-fill);
+  --kind-stage: var(--mist);
+  --kind-stage-ink: var(--midnight);
+
+  /* Charts and funnel */
+  --chart-cursor: rgba(205, 216, 219, 0.06);
+  --chart-cursor-line: #3c5a63;
+  --funnel-new: #08506a;
+  --funnel-negotiation: #9fb1b6;
+  --funnel-seam: var(--panel);
+  --funnel-leader: #3c5a63;
+
+  /* Shadows matter less on dark; the step from page to panel does the work */
+  --soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --lifted: 0 18px 36px rgba(0, 0, 0, 0.6);
+  --chip-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --tooltip-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

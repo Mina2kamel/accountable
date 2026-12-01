@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { Link, NavLink } from "react-router";
 
+import { ThemeToggle } from "./ThemeToggle";
+
 /** The pipeline icon from the chosen mockup: three columns of falling height. */
 function PipelineIcon({ size = 24, strokeWidth = 2, ...rest }: LucideProps) {
   return (
@@ -69,6 +71,7 @@ export function TopBar() {
           </span>
           {saving ? "Saving…" : "All changes saved"}
         </div>
+        <ThemeToggle />
       </div>
     </header>
   );

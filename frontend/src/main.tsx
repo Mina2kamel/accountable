@@ -3,7 +3,6 @@ import "@fontsource-variable/instrument-sans";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
-import "./shared/styles/global.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
@@ -13,6 +12,7 @@ import { Toaster } from "sonner";
 
 import { App } from "./App";
 import { isServerDown } from "./shared/api/client";
+import { useTheme } from "./shared/lib/theme";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,16 +26,25 @@ const queryClient = new QueryClient({
   },
 });
 
+/** Toasts follow the light or dark mode (G9). */
+function Toasts() {
+  const { theme } = useTheme();
+  return (
+    <Toaster
+      position="bottom-right"
+      theme={theme}
+      toastOptions={{ style: { fontFamily: "var(--font-sans)" } }}
+    />
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <App />
       </BrowserRouter>
-      <Toaster
-        position="bottom-right"
-        toastOptions={{ style: { fontFamily: "var(--font-sans)" } }}
-      />
+      <Toasts />
     </QueryClientProvider>
   </StrictMode>,
 );

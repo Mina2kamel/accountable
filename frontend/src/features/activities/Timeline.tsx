@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { errorMessage } from "../../shared/api/client";
 import { daysBetween, dueLabel, formatDate, formatWhen, parseDate } from "../../shared/lib/dates";
-import { KIND_COLORS, KIND_NAMES, type Kind } from "../../shared/lib/stages";
+import { KIND_COLORS, KIND_INKS, KIND_NAMES, type Kind } from "../../shared/lib/stages";
 import { ConfirmDelete } from "../../shared/ui/ConfirmDelete";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { Panel } from "../../shared/ui/Panel";
@@ -22,13 +22,6 @@ const ICONS: Record<Kind, typeof StickyNote> = {
   call: Phone,
   email: Mail,
   stage_change: ArrowRightLeft,
-};
-
-const ICON_INK: Record<Kind, string> = {
-  note: "#073B4C",
-  call: "#073B4C",
-  email: "#FFFFFF",
-  stage_change: "#FFFFFF",
 };
 
 /** Newest first, by when it happened (A4). The API already sends them in this order. */
@@ -67,7 +60,7 @@ export function Timeline({
           <li key={entry.id} className="tl-item" data-kind={entry.kind}>
             <span
               className="tl-icon"
-              style={{ background: KIND_COLORS[entry.kind], color: ICON_INK[entry.kind] }}
+              style={{ background: KIND_COLORS[entry.kind], color: KIND_INKS[entry.kind] }}
               title={KIND_NAMES[entry.kind]}
             >
               <Icon size={16} aria-label={KIND_NAMES[entry.kind]} />

@@ -18,7 +18,8 @@
     "format:check": "prettier --check . && uv run ruff format --check",
     "lint": "eslint . && uv run ruff check",
     "typecheck": "npm run typecheck -w frontend && uv run ty check",
-    "secrets": "node scripts/gitleaks.mjs"
+    "secrets": "node scripts/gitleaks.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
     "@eslint/compat": "^1.4.1",

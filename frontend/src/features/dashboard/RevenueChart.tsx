@@ -15,8 +15,8 @@ import { COLORS } from "../../shared/lib/stages";
 import type { Dashboard } from "./api";
 
 // As in the mockup: money on the y axis in mono, month names in the sans face.
-const AXIS = { fontSize: 11, fill: "rgba(7, 59, 76, 0.6)", fontFamily: "var(--font-mono)" };
-const MONTH_AXIS = { fontSize: 12, fill: "rgba(7, 59, 76, 0.7)", fontFamily: "var(--font-sans)" };
+const AXIS = { fontSize: 11, fill: "var(--muted)", fontFamily: "var(--font-mono)" };
+const MONTH_AXIS = { fontSize: 12, fill: "var(--muted-strong)", fontFamily: "var(--font-sans)" };
 
 /** Revenue won per month for the last 6 months, this month included (H2). */
 export function RevenueChart({ months }: { months: Dashboard["months"] }) {
@@ -36,7 +36,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               <stop offset="100%" stopColor={COLORS.green} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#E6ECEE" />
+          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={MONTH_AXIS} dy={6} />
           <YAxis
             tickFormatter={(v: number) => shortMoney(v)}
@@ -52,12 +52,14 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
             }}
           />
           <Tooltip
+            cursor={{ stroke: "var(--chart-cursor-line)" }}
             formatter={(v) => [formatMoney(Number(v)), "Revenue won"]}
             labelStyle={{ fontWeight: 600 }}
             contentStyle={{
               borderRadius: 10,
               border: 0,
-              boxShadow: "0 8px 24px rgba(7,59,76,.15)",
+              backgroundColor: "var(--float)",
+              boxShadow: "var(--tooltip-shadow)",
             }}
           />
           <Area
@@ -73,7 +75,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
                 cx={props.cx}
                 cy={props.cy}
                 r={props.index === lastIndex ? 6 : 3.5}
-                fill={props.index === lastIndex ? COLORS.green : "#fff"}
+                fill={props.index === lastIndex ? COLORS.green : "var(--panel)"}
                 stroke={COLORS.green}
                 strokeWidth={2}
               />
@@ -96,7 +98,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
                     textAnchor="end"
                     fontSize={12}
                     fontWeight={600}
-                    fill={COLORS.midnight}
+                    fill={COLORS.text}
                     style={{ fontFamily: "var(--font-mono)" }}
                   >
                     {shortMoney(Number(value ?? 0))}

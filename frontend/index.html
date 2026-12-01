@@ -5,6 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
+    <!-- Styles load here, not from main.tsx, so they block the first paint and a saved dark mode
+         shows from the start, with no flash of light (G9). -->
+    <link rel="stylesheet" href="/src/shared/styles/global.css" />
+    <script>
+      // Apply a saved dark mode before the first paint (G9). Mirrors readTheme() in
+      // src/shared/lib/theme.ts: same key, same "dark" value. Keep the two in step.
+      try {
+        if (localStorage.getItem("accountable-theme") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch {
+        // Storage blocked: stay in light mode, the default.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -7,11 +7,11 @@ import type { FunnelStep } from "./api";
 
 // Darker shades of the stage colors, for the rim and spout.
 const SHADE: Partial<Record<Stage, string>> = {
-  new: "#0C6A8A",
-  qualified: "#E0A62F",
-  proposal: "#D9734F",
-  negotiation: "#04232E",
-  won: "#04A97E",
+  new: "var(--funnel-new)",
+  qualified: "var(--funnel-qualified)",
+  proposal: "var(--funnel-proposal)",
+  negotiation: "var(--funnel-negotiation)",
+  won: "var(--funnel-won)",
 };
 
 export const FUNNEL = {
@@ -130,7 +130,7 @@ export function Funnel({ data }: { data: FunnelStep[] }) {
               cy={g.rim.cy + 3}
               rx={g.rim.rx * 0.82}
               ry={g.rim.ry * 0.62}
-              fill="#04232E"
+              fill="var(--funnel-hole)"
               opacity={0.35}
             />
           </>
@@ -140,8 +140,10 @@ export function Funnel({ data }: { data: FunnelStep[] }) {
           return (
             <g key={s.stage} data-stage={s.stage} data-width={Math.round(s.topWidth)}>
               <path d={s.path} fill={info.color} />
-              <path d={s.sheen} fill="#fff" opacity={0.14} />
-              {s.seam && <path d={s.seam} fill="none" stroke="#fff" strokeWidth={2.5} />}
+              <path d={s.sheen} fill="var(--funnel-sheen)" opacity={0.14} />
+              {s.seam && (
+                <path d={s.seam} fill="none" stroke="var(--funnel-seam)" strokeWidth={2.5} />
+              )}
               <text
                 x={cx}
                 y={s.valueY}
@@ -158,7 +160,7 @@ export function Funnel({ data }: { data: FunnelStep[] }) {
                 y1={s.leader.y}
                 x2={s.leader.x2}
                 y2={s.leader.y}
-                stroke="#C5D2D6"
+                stroke="var(--funnel-leader)"
                 strokeWidth={1.5}
                 strokeDasharray="2 4"
                 strokeLinecap="round"
@@ -169,7 +171,7 @@ export function Funnel({ data }: { data: FunnelStep[] }) {
                 y={s.leader.y - 9}
                 fontSize={13.5}
                 fontWeight={600}
-                fill={COLORS.midnight}
+                fill={COLORS.text}
               >
                 {info.name}
               </text>
@@ -178,7 +180,7 @@ export function Funnel({ data }: { data: FunnelStep[] }) {
                 y={s.leader.y + 7}
                 fontSize={12.5}
                 fontWeight={600}
-                fill={COLORS.midnight}
+                fill={COLORS.text}
                 style={{ fontFamily: "var(--font-mono)" }}
               >
                 {formatMoney(s.value)}
@@ -187,7 +189,7 @@ export function Funnel({ data }: { data: FunnelStep[] }) {
                 x={FW + 28}
                 y={s.leader.y + 22}
                 fontSize={11.5}
-                fill={COLORS.midnight}
+                fill={COLORS.text}
                 opacity={0.6}
               >
                 {s.count} {s.count === 1 ? "deal" : "deals"} · {s.carried}
@@ -198,7 +200,7 @@ export function Funnel({ data }: { data: FunnelStep[] }) {
         {g.spout && (
           <>
             <path d={g.spout.path} fill={g.spout.fill} />
-            <path d={g.spout.seam} fill="none" stroke="#fff" strokeWidth={2.5} />
+            <path d={g.spout.seam} fill="none" stroke="var(--funnel-seam)" strokeWidth={2.5} />
           </>
         )}
       </svg>

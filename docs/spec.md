@@ -256,7 +256,7 @@ Unit tests sit next to the code they test in the frontend (`*.test.ts(x)`) and m
 
 The exact versions are in `package.json`, `frontend/package.json` and `uv.lock`.
 
-Dark mode uses no extra library: it's CSS custom properties switched by an attribute on the page's root element, a small inline script in `index.html` that applies the saved mode before the first paint, and a Lucide sun/moon icon for the toggle.
+Dark mode uses no extra library: it's CSS custom properties switched by an attribute on the page's root element, a small inline script in `index.html` that applies the saved mode before the first paint, and a Lucide sun/moon icon for the toggle. The app's stylesheet is linked from `index.html` rather than imported by the JavaScript, so it loads before the first paint under `npm run dev` too.
 
 ### Data model
 
@@ -343,7 +343,7 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 
 **Color.** Midnight `#073B4C` for text. Sea Green for the main action button (Midnight text). Cerulean for links and information. Raspberry for Late, Overdue and delete buttons (white text). Small Sea Green or Marigold text is darkened (for example `#048A67` and `#B07A00`) to stay readable. Stage badges are filled pills in the stage colors from Decision 8. Contact statuses: Lead in Cerulean, Qualified in Marigold, Customer in Sea Green.
 
-**Contrast.** Text meets WCAG AA: 4.5:1 for normal text, 3:1 for large text (24 px, or 18.5 px bold), icons, chart marks and the edges of form fields. In dark mode this holds everywhere. In light mode it holds everywhere except white text on filled Cerulean and Raspberry pills and buttons (about 4.0:1 and 3.6:1), kept as they are so light mode doesn't change. A unit test checks every text and background token pair against this rule.
+**Contrast.** Text meets WCAG AA: 4.5:1 for normal text, 3:1 for large text (24 px, or 18.5 px bold), icons, chart marks and the edges of form fields. In dark mode this holds everywhere. Light mode keeps the colors it had before dark mode, so some of its pairs fall below the rule and are kept as they are: white text on filled Cerulean and Raspberry pills and buttons (about 4.0:1 and 3.6:1); the see-through Midnight quiet text (about 3.6:1 to 3.7:1, and 2.5:1 for the quietest); Cerulean links (about 4.0:1 on panels, 3.6:1 on the page); the darkened small Sea Green and Marigold text (about 4.3:1 and 3.7:1); Sea Green, Marigold and Coral chart marks on white (1.6:1 to 2.4:1); and the pale edges of form fields and checkboxes (1.2:1 and 1.6:1). A unit test checks every text and background token pair against this rule: in dark mode every pair passes; in light mode each of these exceptions is pinned at today's value so it can't get worse.
 
 **Color tokens.** Every color lives in `tokens.css`, as one set of custom properties for light mode and the same names overridden for dark mode. Components, charts and the funnel use only these tokens, never their own hex values, and nothing else overrides colors for dark mode.
 
@@ -368,7 +368,7 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
   - **Recent activity** (H5): a vertical timeline with a colored dot per type (call Sea Green, note Marigold, email Cerulean, stage change Midnight), the description, a link to the contact or deal (or "No longer linked" in italics) and the time. There's no "See all" link, because there's no page for it to open.
 
 **Dark mode.** The same layout, type and shapes as light mode, with these surfaces and colors (BRAND.md):
-- Page `#04232E`; panels, cards, dialogs, menus and toasts black (`#000000`), rounded as in light mode, with no outline. Shadows are kept but matter less; the color step from page to panel does the work.
+- Page `#04232E`; panels, cards, dialogs and toasts black (`#000000`), rounded as in light mode, with no outline. Shadows are kept but matter less; the color step from page to panel does the work. Behind a dialog, the page is veiled in its own color (`#04232E` at 80%), so the black dialog stands apart from the black panels under it. Menus and chart tooltips, which float over black panels and dialogs, use a lifted `#0A2C38`.
 - Text in Sea Mist (`#CDD8DB`), with quieter text (notes, axis labels, timestamps) in a dimmer Sea Mist that still meets 4.5:1 on both the page and black.
 - The top bar and the page bands use a lifted Midnight, `#0B4F66`, so they stand apart from the `#04232E` page and from the black panels that overlap the band. Their text, the Sea Green current-page pill and the Sea Green figures are as in light mode.
 - The Sea Green main button keeps its Midnight text. Small Sea Green, Marigold and Raspberry text uses the brand colors at full brightness or lighter, instead of the darkened light-mode shades. Links use a lighter Cerulean that meets 4.5:1 on both the page and black.
@@ -376,7 +376,7 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 - Negotiation's Midnight, and Midnight for stage changes in timelines and recent activity, would vanish on black, so in dark mode they use Sea Mist with Midnight text (the dark-mode stand-in for Decision 8).
 - Pale fills become deep tints of the same color on black: a late card, an overdue follow-up, the column under a dragged card, the drop slot. Won and Lost cards are see-through black.
 - Form fields have a dark fill and a Sea Mist edge; focus outlines stay Cerulean, lightened to show on black.
-- Charts follow the tokens: Sea Mist axis labels, dim gridlines, black tooltips, the win-rate ring's track in a dark tint, and the light area under the revenue line in a faint Sea Green. The funnel keeps its stage colors, with seams in the panel color instead of white.
+- Charts follow the tokens: Sea Mist axis labels, dim gridlines and hover lines, lifted tooltips (as menus), the win-rate ring's track in a dark tint, and the light area under the revenue line in a faint Sea Green. The funnel keeps its stage colors, with seams in the panel color instead of white.
 
 **Empty and error states.** Empty lists say what's missing and offer the add button ("No deals yet. Add a deal."). If the backend can't be reached, a panel says "Can't reach Accountable's server. Is `npm run dev` still running?"
 

@@ -55,7 +55,7 @@ export function PipelinePage() {
             <h1>Pipeline</h1>
             {query.data && (
               <p className="band-sub mono" data-testid="board-totals" style={{ fontSize: 14 }}>
-                <b style={{ color: "#fff" }}>{formatMoney(head.value)}</b> open ·{" "}
+                <b style={{ color: "var(--band-strong)" }}>{formatMoney(head.value)}</b> open ·{" "}
                 <b style={{ color: "var(--green)" }}>{formatMoney(head.expected)}</b> expected ·{" "}
                 {head.count} open deals, {head.late} late
               </p>

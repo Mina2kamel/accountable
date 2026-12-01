@@ -5,8 +5,8 @@ import { COLORS } from "../../shared/lib/stages";
 import type { Dashboard } from "./api";
 
 // As in the mockup: money on the y axis in mono, month names in the sans face.
-const AXIS = { fontSize: 11, fill: "rgba(7, 59, 76, 0.6)", fontFamily: "var(--font-mono)" };
-const MONTH_AXIS = { fontSize: 12, fill: "rgba(7, 59, 76, 0.7)", fontFamily: "var(--font-sans)" };
+const AXIS = { fontSize: 11, fill: "var(--muted)", fontFamily: "var(--font-mono)" };
+const MONTH_AXIS = { fontSize: 12, fill: "var(--muted-strong)", fontFamily: "var(--font-sans)" };
 
 /** Deals won and lost per month for the last 6 months (H3). */
 export function WonLostChart({ months }: { months: Dashboard["months"] }) {
@@ -19,15 +19,16 @@ export function WonLostChart({ months }: { months: Dashboard["months"] }) {
         initialDimension={{ width: 340, height: 200 }}
       >
         <BarChart data={data} margin={{ top: 8, right: 4, left: -24, bottom: 0 }} barGap={3}>
-          <CartesianGrid vertical={false} stroke="#E6ECEE" />
+          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={MONTH_AXIS} dy={4} />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} />
           <Tooltip
-            cursor={{ fill: "rgba(7,59,76,0.04)" }}
+            cursor={{ fill: "var(--chart-cursor)", stroke: "var(--chart-cursor-line)" }}
             contentStyle={{
               borderRadius: 10,
               border: 0,
-              boxShadow: "0 8px 24px rgba(7,59,76,.15)",
+              backgroundColor: "var(--float)",
+              boxShadow: "var(--tooltip-shadow)",
             }}
           />
           <Bar
@@ -67,7 +68,14 @@ export function WinRateRing({ rate }: { rate: number | null }) {
       role="img"
       aria-label={`Win rate ${rate ?? 0}%`}
     >
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E6ECEE" strokeWidth={stroke} />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke="var(--ring-track)"
+        strokeWidth={stroke}
+      />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -86,7 +94,7 @@ export function WinRateRing({ rate }: { rate: number | null }) {
         textAnchor="middle"
         fontSize={11.5}
         fontWeight={600}
-        fill={COLORS.midnight}
+        fill={COLORS.text}
         style={{ fontFamily: "var(--font-mono)" }}
       >
         {rate === null ? "–" : `${rate}%`}

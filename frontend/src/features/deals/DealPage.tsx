@@ -49,7 +49,7 @@ export function DealPage() {
             <h1>{deal?.name ?? " "}</h1>
             {deal && (
               <div className="record-facts">
-                <span className="fact" style={{ color: "#fff" }}>
+                <span className="fact" style={{ color: "var(--band-strong)" }}>
                   <Money value={deal.value} />
                 </span>
                 {deal.organization_id && (

@@ -11,7 +11,7 @@ body {
 }
 body {
   font: 14px/1.45 var(--font-sans);
-  color: var(--midnight);
+  color: var(--text);
   min-width: 1280px;
   -webkit-font-smoothing: antialiased;
 }
@@ -33,7 +33,7 @@ textarea {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--cerulean);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -46,7 +46,7 @@ textarea {
   font-size: 13px;
 }
 .link {
-  color: var(--cerulean);
+  color: var(--link);
   font-weight: 500;
 }
 .link:hover {
@@ -73,8 +73,8 @@ textarea {
 
 /* ---------- Shell: top bar ---------- */
 .topbar {
-  background: var(--midnight);
-  color: var(--mist);
+  background: var(--bar);
+  color: var(--band-text);
 }
 .topbar-in {
   max-width: var(--page-width);
@@ -102,7 +102,7 @@ textarea {
 .word {
   font-weight: 700;
   font-size: 17px;
-  color: #fff;
+  color: var(--band-strong);
 }
 .nav {
   display: flex;
@@ -117,7 +117,7 @@ textarea {
   font-weight: 500;
 }
 .nav a:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--band-hover);
 }
 .nav a.active {
   background: var(--green);
@@ -136,16 +136,28 @@ textarea {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(6, 214, 160, 0.2);
+  background: var(--band-tick);
   color: var(--green);
   display: grid;
   place-items: center;
 }
+.theme-toggle {
+  width: 32px;
+  height: 32px;
+  margin-left: -20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--band-text);
+}
+.theme-toggle:hover {
+  background: var(--band-hover);
+}
 
 /* ---------- Page band and main area ---------- */
 .band {
-  background: var(--midnight);
-  color: var(--mist);
+  background: var(--bar);
+  color: var(--band-text);
   padding: 12px 0 96px;
 }
 .band.short {
@@ -167,7 +179,7 @@ textarea {
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.015em;
-  color: #fff;
+  color: var(--band-strong);
   line-height: 1.45;
 }
 .band-sub {
@@ -181,12 +193,12 @@ textarea {
   align-items: center;
 }
 .band .search {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--mist);
+  background: var(--band-field);
+  color: var(--band-text);
   width: 260px;
 }
 .band .search input::placeholder {
-  color: rgba(205, 216, 219, 0.8);
+  color: var(--band-placeholder);
 }
 
 .main {
@@ -201,7 +213,7 @@ textarea {
   margin-top: 24px;
 }
 .panel {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-panel);
   padding: 22px 24px;
   box-shadow: var(--soft);
@@ -256,7 +268,7 @@ h3 {
   white-space: nowrap;
 }
 .btn:hover {
-  background: #05c493;
+  background: var(--green-hover);
 }
 .btn:disabled {
   opacity: 0.6;
@@ -268,24 +280,24 @@ h3 {
 }
 .btn-quiet {
   background: var(--page);
-  color: var(--midnight);
+  color: var(--text);
 }
 .btn-quiet:hover {
-  background: #e3eaec;
+  background: var(--quiet-hover);
 }
 .band .btn-quiet {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--band-btn);
+  color: var(--band-strong);
 }
 .band .btn-quiet:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--band-btn-hover);
 }
 .btn-danger {
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-fill);
 }
 .btn-danger:hover {
-  background: #e23a62;
+  background: var(--raspberry-hover);
 }
 .icon-btn {
   width: 30px;
@@ -297,7 +309,7 @@ h3 {
 }
 .icon-btn:hover {
   background: var(--page);
-  color: var(--midnight);
+  color: var(--text);
 }
 .icon-btn.danger:hover {
   background: var(--raspberry-pale);
@@ -359,7 +371,7 @@ h3 {
 .data-table th button:hover,
 .data-table th[aria-sort="ascending"] button,
 .data-table th[aria-sort="descending"] button {
-  color: var(--midnight);
+  color: var(--text);
 }
 .data-table th.num,
 .data-table td.num {
@@ -381,7 +393,7 @@ h3 {
   cursor: pointer;
 }
 .data-table tbody tr:hover td {
-  background: #f6f9fa;
+  background: var(--row-hover);
 }
 .data-table td:first-child {
   font-weight: 600;
@@ -422,8 +434,8 @@ h3 {
   line-height: 1.5;
 }
 .late-badge {
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-fill);
   font-weight: 600;
   font-size: 10.5px;
   padding: 1px 7px;
@@ -454,16 +466,16 @@ h3 {
   opacity: 0.8;
 }
 .tabs button[aria-pressed="true"] {
-  background: #fff;
-  color: var(--midnight);
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.1);
+  background: var(--chip);
+  color: var(--text);
+  box-shadow: var(--chip-shadow);
 }
 
 /* ---------- Dialogs and forms ---------- */
 .dialog-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 35, 46, 0.45);
+  background: var(--overlay);
   z-index: 40;
 }
 .dialog {
@@ -471,7 +483,7 @@ h3 {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-panel);
   box-shadow: var(--lifted);
   padding: 26px 28px;
@@ -536,9 +548,9 @@ h3 {
 .field textarea,
 .combo-trigger {
   width: 100%;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius-field);
-  background: #fff;
+  background: var(--field);
   padding: 9px 12px;
   outline: none;
   min-height: 40px;
@@ -551,7 +563,7 @@ h3 {
 .field select:focus,
 .field textarea:focus,
 .combo-trigger:focus {
-  border-color: var(--cerulean);
+  border-color: var(--focus);
 }
 .field[data-invalid="true"] input,
 .field[data-invalid="true"] select,
@@ -596,12 +608,12 @@ h3 {
   pointer-events: none;
 }
 .segmented label:has(input:checked) {
-  background: #fff;
-  color: var(--midnight);
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.1);
+  background: var(--chip);
+  color: var(--text);
+  box-shadow: var(--chip-shadow);
 }
 .segmented label:has(input:focus-visible) {
-  outline: 2px solid var(--cerulean);
+  outline: 2px solid var(--focus);
 }
 
 /* Searchable select */
@@ -616,7 +628,7 @@ h3 {
   color: var(--faint);
 }
 .combo-pop {
-  background: #fff;
+  background: var(--float);
   border-radius: 12px;
   box-shadow: var(--lifted);
   width: var(--radix-popover-trigger-width);
@@ -626,6 +638,7 @@ h3 {
 .combo-pop [cmdk-input] {
   width: 100%;
   border: 0;
+  background: transparent;
   border-bottom: 1px solid var(--line);
   padding: 10px 12px;
   outline: none;
@@ -662,7 +675,12 @@ h3 {
   color: var(--muted);
 }
 
-/* Toasts */
+/* Toasts: Sonner's own colors, taken from the tokens so they follow the mode. */
+:root [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--toast-bg);
+  --normal-border: var(--toast-border);
+  --normal-text: var(--toast-text);
+}
 [data-sonner-toaster] [data-sonner-toast] {
   font-family: var(--font-sans);
 }
@@ -695,13 +713,13 @@ h3 {
 }
 .record-facts .fact {
   font-size: 13.5px;
-  color: var(--mist);
+  color: var(--band-text);
   display: inline-flex;
   gap: 6px;
   align-items: center;
 }
 .record-facts .fact a {
-  color: #fff;
+  color: var(--band-strong);
   font-weight: 500;
 }
 .record-facts .fact a:hover {
@@ -746,7 +764,7 @@ h3 {
   background: var(--page);
 }
 .link-list li a:hover {
-  background: #e6edef;
+  background: var(--tint-hover);
 }
 .link-list .name {
   font-weight: 600;
@@ -771,11 +789,11 @@ h3 {
   border-radius: 999px;
   font-weight: 600;
   font-size: 13px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--mist);
+  background: var(--band-field);
+  color: var(--band-text);
 }
 .stage-picker button:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--band-picker-hover);
 }
 .stage-picker button[aria-pressed="true"] {
   color: var(--midnight);
@@ -854,8 +872,8 @@ h3 {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: inset 0 0 0 2px rgba(7, 59, 76, 0.25);
+  background: var(--chip);
+  box-shadow: inset 0 0 0 2px var(--check-edge);
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -888,7 +906,7 @@ h3 {
   padding: 20px 22px;
 }
 .server-down p {
-  color: var(--midnight);
+  color: var(--text);
 }
 .server-down strong {
   display: block;
@@ -909,7 +927,7 @@ h3 {
 }
 .greet {
   font: italic 400 34px/1.1 var(--font-serif);
-  color: #fff;
+  color: var(--band-strong);
   margin: 18px 0 4px;
 }
 .hero-figs {
@@ -923,14 +941,14 @@ h3 {
 }
 .hero-figs .num {
   font: 600 32px/1.15 var(--font-mono);
-  color: #fff;
+  color: var(--band-strong);
   letter-spacing: -0.03em;
   margin-top: 4px;
   white-space: nowrap;
 }
 .hero-figs .num small {
   font-size: 13px;
-  color: var(--mist);
+  color: var(--band-text);
   letter-spacing: 0;
   margin-left: 4px;
   font-weight: 500;
@@ -978,7 +996,7 @@ h3 {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: rgba(7, 59, 76, 0.7);
+  color: var(--muted-strong);
 }
 .legend i {
   width: 10px;
@@ -1011,7 +1029,7 @@ h3 {
 }
 .fu .cal {
   border-radius: 10px;
-  background: #fff;
+  background: var(--chip);
   text-align: center;
   padding: 4px 0;
   line-height: 1.1;
@@ -1030,11 +1048,11 @@ h3 {
   background: var(--raspberry-pale);
 }
 .fu.over .cal {
-  background: var(--raspberry);
-  color: #fff;
+  background: var(--raspberry-fill);
+  color: var(--on-fill);
 }
 .fu.over .cal span {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--on-fill-soft);
 }
 .fu p.task {
   font-weight: 600;
@@ -1168,12 +1186,13 @@ h3 {
   border-radius: 7px;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--panel);
   box-shadow: var(--soft);
-  color: var(--midnight);
+  color: var(--text);
 }
 .ch .plus:hover {
   background: var(--green);
+  color: var(--midnight);
 }
 .cf {
   padding: 0 6px 4px;
@@ -1182,7 +1201,7 @@ h3 {
 }
 .cf b {
   font: 600 13px var(--font-mono);
-  color: var(--midnight);
+  color: var(--text);
   display: block;
 }
 .cards {
@@ -1193,7 +1212,7 @@ h3 {
   flex: 1;
 }
 .card {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-card);
   padding: 11px 12px;
   box-shadow: var(--soft);
@@ -1205,7 +1224,7 @@ h3 {
   touch-action: none;
 }
 .card:focus-visible {
-  outline: 2px solid var(--cerulean);
+  outline: 2px solid var(--focus);
 }
 .card .top {
   display: flex;
@@ -1267,10 +1286,10 @@ h3 {
   font-weight: 600;
 }
 .col.closed .card {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--card-closed);
 }
 .col.closed .card:hover {
-  background: #fff;
+  background: var(--panel);
 }
 .card.placeholder {
   opacity: 0.35;
@@ -1282,7 +1301,7 @@ h3 {
   opacity: 1;
 }
 .card.slot {
-  background: rgba(6, 214, 160, 0.25);
+  background: var(--drop-slot);
   box-shadow: none;
 }
 .card.slot > * {

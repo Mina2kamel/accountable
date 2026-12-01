@@ -2,7 +2,7 @@ import { shortMoney } from "../../shared/lib/money";
 import { stageInfo, type Stage } from "../../shared/lib/stages";
 
 // Negotiation is Midnight, the band's own color, so it's lifted a shade to stay visible.
-const ON_MIDNIGHT = "#165A70";
+const ON_BAND = "var(--stage-bar-negotiation)";
 
 interface StageBarProps {
   shares: { stage: Stage; value: number; share: number }[];
@@ -21,7 +21,7 @@ export function StageBar({ shares }: StageBarProps) {
             style={{
               flex: `${Math.max(value, 1)} 1 0`,
               minWidth: 120,
-              background: stage === "negotiation" ? ON_MIDNIGHT : info.color,
+              background: stage === "negotiation" ? ON_BAND : info.color,
               color: info.ink,
             }}
           >
