@@ -38,13 +38,14 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - Runs locally with one documented command on Mac, Linux and Windows, with no internet connection needed to use it. Node.js and uv are installed first, and `npm install` runs once with internet; after that it works offline, with its fonts bundled.
 - Every change is kept: it's still there after a browser refresh and after a restart.
 - One documented command resets the data to the sample data.
-- Light mode only, designed for a laptop or desktop screen. The brand guidelines take priority over any general design guidance.
+- Light mode by default, with a dark mode the user can switch to (Decision 13). Designed for a laptop or desktop screen. The brand guidelines take priority over any general design guidance.
 
 ### Not in Accountable yet
 
 - Sign-in, user accounts, several people sharing the same data, or a record of who did what.
 - Access from anywhere other than the computer it runs on.
-- Dark mode or a layout for phones.
+- A layout for phones.
+- Following the device's own light or dark setting: the mode changes only when the user clicks the toggle.
 - AI features; email, calendar or phone integrations.
 - Currencies other than US dollars.
 - Reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
@@ -68,6 +69,7 @@ These are the product rules behind the requirements. The code refers to them by 
 10. **One command, no internet.** Node.js and uv must already be installed, and the first `npm install` needs the internet. After that, Accountable runs offline. `docs/STATUS.md` gives a short setup for a non-technical person: install Node.js and uv, run `npm install` once, then `npm run dev`. Fonts are bundled with the app (from `@fontsource` packages) instead of loaded from Google Fonts, so nothing is fetched at run time.
 11. **Search and sort happen in the browser.** The backend sends each table's records in full, and the browser searches and sorts them instantly. This suits one salesperson's data (about 20 to 50 rows a table) but will need server-side paging when the team joins.
 12. **Sample data dates.** The seed builds its dates relative to the day it runs, so "6 months of history", "due soon" and "overdue" are true right after a seed. As days pass without a reseed, the data ages, as real data would.
+13. **Dark mode is a choice kept in the browser.** Light mode is the default. The user switches with a toggle in the top bar, and the choice is saved in the browser's localStorage, not in the database, because it's a setting for that screen rather than business data. So it's kept after a refresh and a restart, but not if the browser's site data is cleared, and a different browser starts in light mode. The device's own dark setting is ignored.
 
 ## Requirements
 
@@ -79,10 +81,11 @@ Requirement numbers are used by the tests.
 - **G2.** `npm run seed` resets the database to the sample data. `npm test` runs every unit and end-to-end test and fails if any fails.
 - **G3.** Every change is saved to the SQLite database at once. A browser refresh or an app restart shows every change made before.
 - **G4.** Works offline once installed. Runs on Mac, Linux and Windows.
-- **G5.** Light mode, laid out for screens 1280 px wide and up. Follows the brand.
+- **G5.** Light mode by default, with a dark mode (G9). Laid out for screens 1280 px wide and up. Follows the brand. Text meets the contrast rule under Color.
 - **G6.** Every screen and action responds in well under a second on a normal laptop. Drag-and-drop and saves update the screen at once, before the server replies.
 - **G7.** No errors in the browser console on any screen or action.
 - **G8.** The backend only listens on the local computer (`127.0.0.1`), and only answers requests addressed to `127.0.0.1` or `localhost`; any other Host header gets a 400, which blocks DNS-rebinding pages.
+- **G9.** Every page has a light/dark toggle at the right of the top bar. Clicking it switches the whole app at once, with no reload: every section, plus charts, the funnel, dialogs, menus, toasts and the server-down message. The choice is remembered (Decision 13). On load, the saved mode is applied before the page first draws, so a dark-mode user never sees a flash of light. If nothing is saved, the saved value isn't recognised or the browser's storage can't be used, the app opens in light mode.
 
 ### Tables (Organizations, Contacts, Deals)
 
@@ -215,10 +218,11 @@ frontend/
     main.tsx, App.tsx     entry, router, Query provider, toasts
     shared/
       api/                client.ts (typed fetch and error handling), hooks.ts
-      ui/                 TopBar, PageBand, Panel, DataTable, ConfirmDelete, FormDialog,
+      ui/                 TopBar, ThemeToggle, PageBand, Panel, DataTable, ConfirmDelete, FormDialog,
                           SearchBox, SearchSelect, badges, Money, EmptyState, ServerDown
-      lib/                money and date formatting, stages (names, colors, probabilities), forms
-      styles/             tokens.css (brand colors, fonts, spacing), global.css
+      lib/                money and date formatting, stages (names, color tokens, probabilities),
+                          forms, theme (read, save and apply the mode)
+      styles/             tokens.css (every color for both modes, fonts, spacing), global.css
     features/             one folder per area: its pages, query hooks (api.ts) and forms
       organizations/
       contacts/
@@ -251,6 +255,8 @@ Unit tests sit next to the code they test in the frontend (`*.test.ts(x)`) and m
 | Tests | Vitest with Testing Library, pytest with FastAPI's TestClient, Playwright Test |
 
 The exact versions are in `package.json`, `frontend/package.json` and `uv.lock`.
+
+Dark mode uses no extra library: it's CSS custom properties switched by an attribute on the page's root element, a small inline script in `index.html` that applies the saved mode before the first paint, and a Lucide sun/moon icon for the toggle.
 
 ### Data model
 
@@ -329,13 +335,17 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 
 ### Screens and look
 
-**Design direction.** The visual reference is mockup D: `docs/mockups/d-final-dashboard.html` and `docs/mockups/d-final-pipeline.html`, each with a screenshot beside it. It takes mockup B's shell and dashboard, mockup C's kanban board style and a top-down funnel. Where this section and mockup D differ, this section wins.
+**Design direction.** The visual reference is mockup D: `docs/mockups/d-final-dashboard.html` and `docs/mockups/d-final-pipeline.html`, each with a screenshot beside it. It takes mockup B's shell and dashboard, mockup C's kanban board style and a top-down funnel. Where this section and mockup D differ, this section wins. The mockups show light mode only; dark mode is described under **Dark mode** below. Everything else in this section describes light mode, which looks exactly as it did before dark mode was added, apart from the toggle.
 
-**Shell.** A Midnight (`#073B4C`) top bar across the page, holding the Accountable mark and wordmark on the left, then links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with a Lucide icon and Sea Mist text. The current page's link is a Sea Green pill with Midnight text. On the right, a quiet "All changes saved" note. Under the bar, each page has a Midnight band holding its title and key figures, and the first row of white panels overlaps the band's lower edge. The rest of the page is `#F0F4F5`. Content sits in white panels rounded at 18 px, with no outline and a soft shadow. No single-edge borders, no top-of-page rule, no gradient fills except the light area under the revenue line.
+**Shell.** A Midnight (`#073B4C`) top bar across the page, holding the Accountable mark and wordmark on the left, then links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with a Lucide icon and Sea Mist text. The current page's link is a Sea Green pill with Midnight text. On the right, a quiet "All changes saved" note, then the mode toggle: a round icon button in Sea Mist, showing a moon in light mode (labelled "Switch to dark mode") and a sun in dark mode (labelled "Switch to light mode"), with a tooltip giving the same words. Under the bar, each page has a Midnight band holding its title and key figures, and the first row of white panels overlaps the band's lower edge. The rest of the page is `#F0F4F5`. Content sits in white panels rounded at 18 px, with no outline and a soft shadow. No single-edge borders, no top-of-page rule, no gradient fills except the light area under the revenue line.
 
 **Type.** Instrument Sans for headings and text (page titles 28 px semibold, body 14 px), and for chart labels. JetBrains Mono for money, percentages, dates in tables and record ids, with tabular figures so columns line up. Instrument Serif only for the dashboard's greeting line, for example "Tuesday, 25 November".
 
 **Color.** Midnight `#073B4C` for text. Sea Green for the main action button (Midnight text). Cerulean for links and information. Raspberry for Late, Overdue and delete buttons (white text). Small Sea Green or Marigold text is darkened (for example `#048A67` and `#B07A00`) to stay readable. Stage badges are filled pills in the stage colors from Decision 8. Contact statuses: Lead in Cerulean, Qualified in Marigold, Customer in Sea Green.
+
+**Contrast.** Text meets WCAG AA: 4.5:1 for normal text, 3:1 for large text (24 px, or 18.5 px bold), icons, chart marks and the edges of form fields. In dark mode this holds everywhere. In light mode it holds everywhere except white text on filled Cerulean and Raspberry pills and buttons (about 4.0:1 and 3.6:1), kept as they are so light mode doesn't change. A unit test checks every text and background token pair against this rule.
+
+**Color tokens.** Every color lives in `tokens.css`, as one set of custom properties for light mode and the same names overridden for dark mode. Components, charts and the funnel use only these tokens, never their own hex values, and nothing else overrides colors for dark mode.
 
 **Tables.** Header row with sort arrows, rows 44 px high, a soft row hover, actions (pencil and bin icons) on the right. Search box and "New ..." button above, in the same panel.
 
@@ -357,6 +367,17 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
   - **Won and lost:** the bar chart of deals won (Sea Green) and lost (Raspberry) per month, with the win rate under it as a ring and "7 won, 4 lost in 6 months".
   - **Recent activity** (H5): a vertical timeline with a colored dot per type (call Sea Green, note Marigold, email Cerulean, stage change Midnight), the description, a link to the contact or deal (or "No longer linked" in italics) and the time. There's no "See all" link, because there's no page for it to open.
 
+**Dark mode.** The same layout, type and shapes as light mode, with these surfaces and colors (BRAND.md):
+- Page `#04232E`; panels, cards, dialogs, menus and toasts black (`#000000`), rounded as in light mode, with no outline. Shadows are kept but matter less; the color step from page to panel does the work.
+- Text in Sea Mist (`#CDD8DB`), with quieter text (notes, axis labels, timestamps) in a dimmer Sea Mist that still meets 4.5:1 on both the page and black.
+- The top bar and the page bands use a lifted Midnight, `#0B4F66`, so they stand apart from the `#04232E` page and from the black panels that overlap the band. Their text, the Sea Green current-page pill and the Sea Green figures are as in light mode.
+- The Sea Green main button keeps its Midnight text. Small Sea Green, Marigold and Raspberry text uses the brand colors at full brightness or lighter, instead of the darkened light-mode shades. Links use a lighter Cerulean that meets 4.5:1 on both the page and black.
+- Filled Cerulean and Raspberry pills and buttons (New, Lead, Late, Overdue, delete) use deeper shades (`#0C6A8A` and `#C9264D`) so their white text meets AA.
+- Negotiation's Midnight, and Midnight for stage changes in timelines and recent activity, would vanish on black, so in dark mode they use Sea Mist with Midnight text (the dark-mode stand-in for Decision 8).
+- Pale fills become deep tints of the same color on black: a late card, an overdue follow-up, the column under a dragged card, the drop slot. Won and Lost cards are see-through black.
+- Form fields have a dark fill and a Sea Mist edge; focus outlines stay Cerulean, lightened to show on black.
+- Charts follow the tokens: Sea Mist axis labels, dim gridlines, black tooltips, the win-rate ring's track in a dark tint, and the light area under the revenue line in a faint Sea Green. The funnel keeps its stage colors, with seams in the panel color instead of white.
+
 **Empty and error states.** Empty lists say what's missing and offer the add button ("No deals yet. Add a deal."). If the backend can't be reached, a panel says "Can't reach Accountable's server. Is `npm run dev` still running?"
 
 **Tone.** Short plain labels: "New deal", "Log activity", "Delete contact?". Delete dialog example: "Delete Acme Ltd? Its 4 contacts and 3 deals will be kept, with no organization." Money always with USD (Decision 9).
@@ -364,6 +385,6 @@ TanStack Query holds each list. On a pipeline drop, the board reorders its cards
 ### Testing
 
 - **Backend (pytest):** every endpoint; the stage rules (probability, stage-change entries, close date on Won and Lost); move renumbering within and across columns; delete effects D1 to D3; dashboard figures against a small known data set; the Host check; the seed meets S1 to S3.
-- **Frontend (Vitest):** money and date formatting, late flag display, column and board totals after a simulated move, form validation.
-- **End to end (Playwright, installed Chrome):** starts the app on its own ports and a freshly seeded test database, then walks the product the way a salesperson would: dashboard loads with data; add, search, sort, edit and delete in each table with the delete dialog; contact status filter; drag a card across and within columns, check totals, refresh and check it stayed; add a deal from a column; log an activity with a follow-up and see it on the timeline and dashboard; mark it done; mark a deal Won and see the dashboard change. Each test fails on any console error.
-- **By hand, before a change is called done:** someone uses it end to end in a real browser, the way a salesperson would, checking each affected screen by eye against this spec and the brand, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+- **Frontend (Vitest):** money and date formatting, late flag display, column and board totals after a simulated move, form validation, the theme (default light, saving and reading the choice, ignoring a bad saved value or blocked storage, the toggle's label), and every token pair in both modes against the contrast rule.
+- **End to end (Playwright, installed Chrome):** starts the app on its own ports and a freshly seeded test database, then walks the product the way a salesperson would: dashboard loads with data; add, search, sort, edit and delete in each table with the delete dialog; contact status filter; drag a card across and within columns, check totals, refresh and check it stayed; add a deal from a column; log an activity with a follow-up and see it on the timeline and dashboard; mark it done; mark a deal Won and see the dashboard change; switch to dark mode, see it applied, reload and see it kept, then switch back. Each test fails on any console error.
+- **By hand, before a change is called done:** someone uses it end to end in a real browser, the way a salesperson would, checking each affected screen by eye against this spec and the brand, in both modes, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
