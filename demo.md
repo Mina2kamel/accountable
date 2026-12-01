@@ -11,3 +11,13 @@ Read `docs/intent.md` and `docs/spec.md`, and write `docs/plan.md` with four sec
 
 
 Implement `docs/plan.md`, following its order of work. Write the tests listed in its Proof section and run them as you go. Leave the commits to me.
+
+Make sure `npm test` runs all the unit and end-to-end tests and fails if any test fails. Add it to `AGENTS.md`, run it, fix failures until it passes, and show me the output.
+
+Start the app, use Playwright to compare it with the chosen mockup, and fix any differences. Show me the screenshots.
+
+Create `docs/REVIEW.md` by hand, using the policy in `course/instructions/week1day3.md`, and change anything you’d judge differently.
+
+
+Review this branch against main with `docs/REVIEW.md`. Report only, skip style.
+please record these issues discovered in STATUS.md then fix them all, including the knits, then test again

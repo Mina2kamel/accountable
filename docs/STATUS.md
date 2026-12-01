@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/plan.md` is built, phases 0 to 7, and its automated Proof passes. Phase 8's hand walk-through is partly done (see "Still to do"). Nothing from the build is committed yet.
+The MVP in `docs/changes/mvp/plan.md` is built, phases 0 to 7, and its automated Proof passes. Phase 8's hand walk-through is partly done (see "Still to do"). Nothing from the build is committed yet.
 
 ## How to run Accountable
 
@@ -56,6 +56,10 @@ A review of the `mvp` branch against `main`, following `docs/REVIEW.md`, found n
 - Search and sort happen in the browser, which suits one salesperson's data (Decision 11).
 - The production build warns that its JavaScript bundle is over 500 kB. That doesn't matter for a local app; the app runs through `npm run dev`.
 
+## Docs layout (2026-12-01)
+
+The docs are set up for changes after the MVP. `docs/spec.md` now describes the whole product as it stands, including what the review fixes changed, and is the first thing to read. Each change gets a folder `docs/changes/<branch name>/` with its `intent.md` and `plan.md`; the MVP's are in `docs/changes/mvp/`. `docs/REVIEW.md` now flags code the spec doesn't describe. No code changed.
+
 ## Before building
 
-- `docs/intent.md`, `docs/spec.md` (12 agreed decisions), mockups A to D with D chosen, and `docs/plan.md` were written and agreed before any code. The code layout groups by business area: backend `core/` and `crm/`, frontend `shared/` and `features/<area>/`.
+- The MVP's intent and plan (now in `docs/changes/mvp/`), `docs/spec.md` (12 agreed decisions) and mockups A to D with D chosen were written and agreed before any code. The code layout groups by business area: backend `core/` and `crm/`, frontend `shared/` and `features/<area>/`.

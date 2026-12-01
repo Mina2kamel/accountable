@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/spec.md` describes, to meet `docs/intent.md`. Requirement IDs (G1, T1, E4 and so on) and Decision numbers refer to the spec. Nothing has been built yet: the repo holds only docs, mockups and the course material.
+This plan builds what `docs/spec.md` describes, to meet `docs/changes/mvp/intent.md`. Requirement IDs (G1, T1, E4 and so on) and Decision numbers refer to the spec. Nothing has been built yet: the repo holds only docs, mockups and the course material.
 
 ## Files that change
 
