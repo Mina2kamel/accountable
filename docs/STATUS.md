@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/changes/mvp/plan.md` is built, phases 0 to 7, and its automated Proof passes. Phase 8's hand walk-through is partly done (see "Still to do"). Nothing from the build is committed yet.
+The MVP in `docs/changes/mvp/plan.md` is built, phases 0 to 7, and its automated Proof passes. Phase 8's hand walk-through is partly done (see "Still to do").
 
 ## How to run Accountable
 
@@ -42,7 +42,6 @@ A review of the `mvp` branch against `main`, following `docs/REVIEW.md`, found n
 - A few small files the plan didn't list: `core/errors.py` and `crm/common.py` (shared error and query helpers), `backend/accountable/__main__.py` (starts the server on 127.0.0.1, so G8 can be tested), `shared/ui/SearchBox.tsx`, `shared/ui/SearchSelect.tsx`, `shared/lib/forms.ts`, `shared/api/hooks.ts`, and `src/test/render.tsx` for tests.
 - Installed library versions are newer than the spec assumed: TanStack Table 9, React Router 8, Zod 4, Vite 8, Vitest 5, TypeScript 7.
 - Keyboard moves on the board use a small custom rule (`features/pipeline/Board.tsx`): Left and Right go to the top of the next column; Up and Down swap with the neighbouring card. dnd-kit's default needed two presses to change column.
-- The plan says to commit after each phase. Commits are left to you, so nothing is committed.
 
 ## Still to do (Phase 8)
 
@@ -87,7 +86,7 @@ What the checks found, and the fixes (no rule weakened):
 
 ## Dark mode (2026-12-01, `dark-mode` branch)
 
-Built from `docs/changes/dark-mode/plan.md`, phases 0 to 4. Not committed.
+Built from `docs/changes/dark-mode/plan.md`, phases 0 to 4.
 
 - **Done:** every color is a token in `frontend/src/shared/styles/tokens.css`, light values on `:root` and dark values under `:root[data-theme="dark"]`, with `color-scheme: dark`. `global.css`, the stage, status and activity colors in `stages.ts`, the funnel, both charts, the timeline icons, the stage bar and the band text all use tokens. `shared/lib/theme.ts` reads, saves (`accountable-theme` in localStorage) and applies the mode; an inline script in `index.html` applies a saved dark mode before the first paint. `ThemeToggle` (moon/sun, labelled and with a tooltip) sits after "All changes saved" in the top bar. Toasts follow the mode through Sonner's `theme` prop and its color variables, set from tokens.
 - **Proof:** `theme.test.ts`, `ThemeToggle.test.tsx` (including its place in the top bar), `contrast.test.ts` (53 text and mark pairs in each mode, from `tokens.css`), `tokens.test.ts` (no color literal in any `.ts`/`.tsx` file), updated `stages.test.ts` and `Badges.test.tsx`, and `e2e/theme.spec.ts` (fresh visit light; toggle; reload with the app's script held back to prove no flash; every main page, a dialog and a toast dark; back to light). `npm run screenshots` saved `dashboard-light.png`, `dashboard-dark.png`, `pipeline-light.png` and `pipeline-dark.png` in `docs/changes/dark-mode/`; `e2e/screenshots.spec.ts` is skipped by `npm test`.
@@ -101,6 +100,14 @@ Changes from the plan and the spec:
 - **Three dark-mode surfaces differ from the spec's first draft**, found in the visual pass, and `spec.md` now says so: the dialog overlay is the page color at 80% (with a black overlay the black dialog vanished into the black panels behind it); menus and chart tooltips use a lifted `#0A2C38` (black ones had no visible edge over black panels and dialogs); and the chart hover lines are a token too (Recharts' default grey, unchanged in light, was glaring on black). The selected-tab and calendar-tile color is `#083D50`, deep enough for quiet text on it to pass 4.5:1.
 - The plan's Phase 2 placeholder dark values were skipped: the spec's values went in directly and were then tuned against the contrast test.
 - Small extra tokens beyond the plan's list: `--float`, `--chart-cursor-line`, `--toast-*` (Sonner's own light defaults, so toasts are unchanged in light), and `--on-fill-soft` (white in dark, so the overdue tile's month passes).
+
+Review findings (2026-12-02), against `docs/REVIEW.md`. None Important. **Not fixed yet:**
+
+1. **Spec (contrast):** in dark mode the pipeline's stage bar puts New (`#0c6a8a`) and Lost (`#c9264d`) on the `#0b4f66` band at about 1.5:1 and 1.6:1, under the 3:1 the spec asks of chart marks. `contrast.test.ts` checks marks only on `panel`, never on `bar`.
+2. **Docs:** this section said "Not committed" after it was committed. Fixed by the improve step, and `AGENTS.md` now says not to record commit state here.
+3. **Plan:** `.gitattributes` (`* text=auto eol=lf`) was added, but neither the plan nor this file mentions it.
+4. **Test:** the contrast pair "text on a pale tint in a panel" measures `text` on `page`; the dark pale tints (`--green-pale`, `--drop-slot`) aren't checked.
+5. **Comment:** `StageBar.tsx` says Negotiation is Midnight, which is true only in light mode.
 
 ## Before building
 

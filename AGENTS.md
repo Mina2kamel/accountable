@@ -11,7 +11,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/BRAND.md`: the look, for UI work
 - `docs/STATUS.md`: what's done so far
 
-Update `docs/STATUS.md` when you finish a piece of work. When a change alters what the product does, update `docs/spec.md` in the same branch so it still describes the product as it stands
+Update `docs/STATUS.md` when you finish a piece of work. Don't write there whether work is committed or pushed: git shows that, and the line goes stale as soon as the person commits. When a change alters what the product does, update `docs/spec.md` in the same branch so it still describes the product as it stands
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
